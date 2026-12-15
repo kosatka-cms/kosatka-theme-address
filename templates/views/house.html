@@ -1,0 +1,27 @@
+{{/* view_house - the other flats of a house (the display's Theme
+     template: house), a View attached to a listing's page with the
+     contextual filter "shares terms with the current item" on the houses'
+     vocabulary: the house drawn tall on the left with a label at each
+     flat's storey - the page's own flat white (address.js adds it from
+     the page's [data-this-flat]) - and the flats in a list, each its
+     photo, its storey, its size and line, its price. Over the list the
+     house's figures: "22 storeys, monolith, built 2023". */}}
+{{define "view_house"}}
+{{if .items}}
+{{$first := index .items 0}}
+{{$walls := false}}{{range index $first.Lists (themeSetting "walls_field")}}{{if not $walls}}{{$walls = .}}{{end}}{{end}}
+{{$house := false}}{{range index $first.Terms (themeSetting "house_field")}}{{if not $house}}{{$house = .}}{{end}}{{end}}
+{{$storeys := index $first.Fields (themeSetting "storeys_field")}}{{$year := index $first.Fields (themeSetting "year_field")}}
+<div class="a-house-view">
+    <div class="a-house-tower a-drawn" data-shape="tower" data-house="{{json (dict "key" (or (and $house (termName $house)) $first.Node.Title) "storeys" $storeys "walls" (and $walls $walls.Value) "year" $year)}}" data-this-label="{{t "this flat"}}">
+        <ul class="a-house-floors">
+            {{range $it := .items}}{{with index $it.Fields (themeSetting "floor_field")}}<li data-floor="{{printf "%.0f" .}}">{{t "Floor @floor" "@floor" (formatNumber . 0)}}</li>{{end}}{{end}}
+        </ul>
+    </div>
+    <div class="a-house-flats">
+        <p class="a-house-figures">{{template "a_where" (dict "Storeys" $storeys "Walls" $walls "Year" $year)}}</p>
+        {{range $it := .items}}{{template "a_item" (dict "It" $it "Shape" "flat")}}{{end}}
+    </div>
+</div>
+{{end}}
+{{end}}

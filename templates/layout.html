@@ -1,0 +1,42 @@
+{{/* The address page: the header; then, in <main>, the page's head
+     (partials/page_head.html: on the front page its title and the hero
+     region - the street; a listing's gallery and figures; elsewhere the
+     breadcrumb and the title), the content row (partials/main_column.html),
+     the bands (pale and dark, a block each), the duo (a dark band, its
+     blocks side by side), the call to action (a white band, its blocks
+     side by side) - each only when its region has blocks
+     for this page and it isn't a service page (.servicePage: an editor's
+     form, an error page); the footer. <main> carries the words address.js
+     puts on its buttons on a phone. */}}
+{{template "header" .}}
+
+<main id="main-content" class="a-main" data-filters-label="{{t "Filters"}}" data-list-label="{{t "List"}}" data-map-label="{{t "Map"}}">
+    {{template "a_page_head" .}}
+
+    {{template "main_column" .}}
+
+    {{if and (not .servicePage) (regionHasBlocks "bands" .)}}
+    <div class="a-bands">
+        {{template "region_blocks" (dict "Region" (region "bands") "Ctx" .)}}
+    </div>
+    {{end}}
+    {{if and (not .servicePage) (regionHasBlocks "duo" .)}}
+    <div class="a-duo">
+        <div class="a-wrap a-duo-blocks">
+            {{template "region_blocks" (dict "Region" (region "duo") "Ctx" .)}}
+        </div>
+    </div>
+    {{end}}
+    {{if and (not .servicePage) (regionHasBlocks "cta" .)}}
+    <div class="a-cta" id="a-cta">
+        <div class="a-wrap a-cta-blocks">
+            {{template "region_blocks" (dict "Region" (region "cta") "Ctx" .)}}
+        </div>
+    </div>
+    {{end}}
+</main>
+
+{{/* The enabled modules' markup at the end of the page
+     (page_end_<module>, e.g. the error report form). */}}
+{{moduleHook "page_end" .}}
+{{template "footer" .}}

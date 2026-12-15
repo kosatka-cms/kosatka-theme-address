@@ -1,0 +1,19 @@
+{{/* The address theme's hooks (see the engine's partials/theme_head.html):
+     theme_framework - Bootstrap 5.3 and the theme's font (css/fonts.css,
+     static/fonts: Geologica, with Cyrillic), and before the page paints
+     the class a-js (the menu folds on a phone only when the theme's script
+     can open it); theme_head - the engine's base.css with the theme's
+     address.css over it; theme_editor_css - the same for the editors. */}}
+{{define "theme_framework"}}
+    <script>document.documentElement.classList.add("a-js");</script>
+    <link rel="stylesheet" href="{{ staticCSS "bootstrap" }}">
+    <link rel="stylesheet" href="{{ themeCSS "fonts" }}">
+{{end}}
+{{define "theme_head"}}
+    <link rel="stylesheet" href="{{ staticCSS "base" }}">
+    <link rel="stylesheet" href="{{ themeCSS "address" }}">
+{{end}}
+{{/* The editors' text as the page's: Bootstrap, the font, base.css and
+     address.css, then a subtheme's stylesheets (TinyMCE's content_css is
+     a comma-separated list). */}}
+{{define "theme_editor_css"}}{{ staticCSS "bootstrap" }},{{ themeCSS "fonts" }},{{ staticCSS "base" }},{{ themeCSS "address" }}{{range themeStylesheets}},{{.}}{{end}}{{end}}

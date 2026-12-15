@@ -1,0 +1,16 @@
+{{/* view_listings - a View's list as rows (the display's Theme template:
+     listings): each listing its photo, its price and the price per square
+     metre, its size, the enamel plate of its house, where it is and its
+     line, the other flats in the house (when the View shows the house
+     field as "Links with the number of other items"), and the house drawn
+     small with a marker at the flat's storey (a_item, partials/address.html). */}}
+{{define "view_listings"}}
+{{if .items}}
+<div class="a-rows">
+    {{range $it := .items}}{{template "a_item" (dict "It" $it "Shape" "row")}}{{end}}
+</div>
+{{if .showPagination}}{{template "pagination.html" .}}{{end}}
+{{else}}
+<p class="a-empty">{{t "Nothing found. Try fewer filters."}}</p>
+{{end}}
+{{end}}

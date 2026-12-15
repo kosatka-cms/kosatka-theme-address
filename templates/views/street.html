@@ -1,0 +1,84 @@
+{{/* view_street - the front page's street (the display's Theme template:
+     street): the View's listings by house (the house field's term), each
+     house drawn from its first listing's figures with a price tag over it
+     - the lowest price, "from" when it has several, their number on it;
+     a price slider takes the tags of the dear ones away and its button
+     leads to the list (the settings listings_path and price_param) with
+     that price. Under the street the chosen house (the first one, then
+     the one clicked): its first flat - the photo, the plate, the size,
+     where it is, the price - and all its flats to choose from. address.js
+     draws the street and swaps the houses; without it every house is
+     listed. A listing without a house is a house of its own. */}}
+{{define "view_street"}}
+{{if .items}}
+{{$pf := themeSetting "price_field"}}{{$hf := themeSetting "house_field"}}{{$ff := themeSetting "floor_field"}}
+{{$pdef := false}}{{range .fields}}{{if eq .MachineName $pf}}{{$pdef = .}}{{end}}{{end}}
+{{$most := 0.0}}{{$least := 0.0}}{{range .items}}{{with index .Fields $pf}}{{if gt . $most}}{{$most = .}}{{end}}{{if or (eq $least 0.0) (lt . $least)}}{{$least = .}}{{end}}{{end}}{{end}}
+<div class="a-street"{{if $pdef}} data-prefix="{{$pdef.NumberPrefix}}" data-suffix="{{$pdef.NumberSuffix}}"{{end}} data-lang="{{lang}}" data-from="{{t "from @price"}}">
+    <form class="a-street-form" action="{{localURL (themeSetting "listings_path")}}" method="get">
+        <label class="a-street-label" for="a-street-price">{{t "Not more than"}} <output for="a-street-price" class="a-street-most">{{template "a_money" (dict "Value" $most "Field" $pdef)}}</output></label>
+        <input type="range" class="a-street-range" id="a-street-price" name="{{themeSetting "price_param"}}" min="{{printf "%.0f" $least}}" max="{{printf "%.0f" $most}}" value="{{printf "%.0f" $most}}" step="1">
+        {{with themeSetting "deal_param"}}{{$deal := .}}{{with themeSetting "sale_value"}}<input type="hidden" name="{{$deal}}" value="{{.}}">{{end}}{{end}}
+        <button type="submit" class="a-button a-button-yellow">{{t "Show listings"}} <span class="a-count" data-count>{{len .items}}</span></button>
+    </form>
+    <div class="a-street-view" aria-hidden="true"></div>
+    <div class="a-street-houses">
+        {{$seen := ""}}
+        {{range $it := .items}}
+        {{$house := false}}{{range index $it.Terms $hf}}{{if not $house}}{{$house = .}}{{end}}{{end}}
+        {{$id := print "n" $it.Node.ID}}{{if $house}}{{$id = print "t" $house.ID}}{{end}}
+        {{if not (hasToken $seen $id)}}{{$seen = print $seen " " $id}}
+        {{$walls := false}}{{range index $it.Lists (themeSetting "walls_field")}}{{if not $walls}}{{$walls = .}}{{end}}{{end}}
+        <section class="a-street-house" id="a-house-{{$id}}" data-street-house="{{json (dict "key" (or (and $house (termName $house)) $it.Node.Title) "storeys" (index $it.Fields (themeSetting "storeys_field")) "walls" (and $walls $walls.Value) "year" (index $it.Fields (themeSetting "year_field")))}}">
+            {{template "a_street_lead" (dict "It" $it "Fields" $.fields "Price" $pdef)}}
+            {{$flats := 0}}{{range $o := $.items}}{{$oh := false}}{{range index $o.Terms $hf}}{{if not $oh}}{{$oh = .}}{{end}}{{end}}{{if or (eq $o.Node.ID $it.Node.ID) (and $house $oh (eq $oh.ID $house.ID))}}{{$flats = add $flats 1}}{{end}}{{end}}
+            <div class="a-street-flats"{{if eq $flats 1}} hidden{{end}}>
+                <p class="a-street-flats-title">{{plural $flats "@count flat on sale in this house" "@count flats on sale in this house"}}</p>
+                <ul>
+                {{range $o := $.items}}{{$oh := false}}{{range index $o.Terms $hf}}{{if not $oh}}{{$oh = .}}{{end}}{{end}}
+                {{if or (eq $o.Node.ID $it.Node.ID) (and $house $oh (eq $oh.ID $house.ID))}}
+                {{$kind := false}}{{range index $o.Lists (themeSetting "kind_field")}}{{if not $kind}}{{$kind = .}}{{end}}{{end}}
+                <li><a class="a-street-flat" href="{{$o.Node.URL}}" data-flat="{{$o.Node.ID}}"{{with index $o.Fields $ff}} data-floor="{{printf "%.0f" .}}"{{end}}{{with index $o.Fields $pf}} data-price="{{printf "%.2f" .}}"{{end}}>
+                    <span class="a-street-flat-floor">{{with index $o.Fields $ff}}{{t "Floor @floor" "@floor" (formatNumber . 0)}}{{else}}{{$o.Node.Title}}{{end}}</span>
+                    <span class="a-street-flat-price">{{with index $o.Fields $pf}}{{template "a_money" (dict "Value" . "Field" $pdef)}}{{end}}</span>
+                    <span class="a-street-flat-size">{{template "a_size" (dict "Kind" $kind "Rooms" (index $o.Fields (themeSetting "rooms_field")) "Area" (index $o.Fields (themeSetting "area_field")))}}</span>
+                </a></li>
+                {{end}}
+                {{end}}
+                </ul>
+            </div>
+            <div class="a-street-leads" hidden>
+                {{range $o := $.items}}{{$oh := false}}{{range index $o.Terms $hf}}{{if not $oh}}{{$oh = .}}{{end}}{{end}}
+                {{if and (ne $o.Node.ID $it.Node.ID) $house $oh (eq $oh.ID $house.ID)}}{{template "a_street_lead" (dict "It" $o "Fields" $.fields "Price" $pdef)}}{{end}}
+                {{end}}
+            </div>
+        </section>
+        {{end}}
+        {{end}}
+    </div>
+</div>
+{{end}}
+{{end}}
+
+{{/* a_street_lead - a flat of the chosen house under the street (dict
+     "It" "Fields" "Price" - the price field): its photo, the plate, the
+     size, where it is and its line, the price and a link to it. */}}
+{{define "a_street_lead"}}
+{{$it := .It}}
+{{$house := false}}{{range index $it.Terms (themeSetting "house_field")}}{{if not $house}}{{$house = .}}{{end}}{{end}}
+{{$kind := false}}{{range index $it.Lists (themeSetting "kind_field")}}{{if not $kind}}{{$kind = .}}{{end}}{{end}}
+{{$walls := false}}{{range index $it.Lists (themeSetting "walls_field")}}{{if not $walls}}{{$walls = .}}{{end}}{{end}}
+{{$note := index $it.Fields (themeSetting "note_field")}}
+<div class="a-street-lead" data-flat="{{$it.Node.ID}}">
+    <a class="a-street-lead-photo" href="{{$it.Node.URL}}" tabindex="-1" aria-hidden="true">{{if $it.MainImage.URI}}{{img (styledPicture $it.MainImage $it.ImageStyle) ""}}{{end}}</a>
+    <div class="a-street-lead-text">
+        {{template "a_plate" (dict "Term" $house "Link" true)}}
+        <h2 class="a-street-lead-size"><a href="{{$it.Node.URL}}">{{with renderBlock "a_size" (dict "Kind" $kind "Rooms" (index $it.Fields (themeSetting "rooms_field")) "Area" (index $it.Fields (themeSetting "area_field")))}}{{.}}{{else}}{{$it.Node.Title}}{{end}}</a></h2>
+        <p class="a-street-lead-where">{{template "a_where" (dict "Floor" (index $it.Fields (themeSetting "floor_field")) "Storeys" (index $it.Fields (themeSetting "storeys_field")) "Walls" $walls "Year" (index $it.Fields (themeSetting "year_field")))}}{{with $note}}. {{.}}{{end}}</p>
+    </div>
+    <div class="a-street-lead-price">
+        {{with index $it.Fields (themeSetting "price_field")}}<p class="a-price">{{template "a_money" (dict "Value" . "Field" $.Price)}}</p>{{end}}
+        <a class="a-street-lead-link" href="{{$it.Node.URL}}">{{t "See the listing"}}</a>
+    </div>
+</div>
+{{end}}

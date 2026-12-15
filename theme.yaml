@@ -1,0 +1,198 @@
+# The address theme: an estate agency's site - flats and houses for sale
+# and to rent. A dark teal head; on the front page a street of the houses
+# on sale, each drawn from its listing's figures (storeys, walls, the year
+# it was built) with a price tag over it, a price slider that takes the
+# tags of the dear ones away and a button to the list; under the street
+# the chosen house with its flats. A listing is a photo, its price and
+# the price per square metre, the size, an enamel address plate (the
+# house's name split at its last comma: the street, the number) and the
+# house drawn small with a marker at the flat's storey; its page - a
+# gallery, the figures, the plan, the other flats in the house at their
+# storeys, the map and a viewing form. Without photos a listing shows
+# its house.
+# Which fields are the price, the area, the storeys and the rest is said
+# on the Appearance page (the settings below): any content type and any
+# field names work; the defaults are the demo site's. Lists (Views) may
+# use the theme's templates: street, cards, mini, listings, house - they
+# read the same fields.
+# Geologica for everything, with Cyrillic; square corners. It keeps the
+# engine's regions and adds the header's actions, the hero, the bands, a
+# dark band of two blocks (the duo) and the call to action.
+name: New Address
+# favicon - the theme's icon (the site's, uploaded on Site information,
+# replaces it). No logo: a map marker and the site's name stand for one
+# until the site uploads its own.
+favicon: /static/themes/address/images/address-icon.svg
+# The theme's description (Appearance page; entity.ThemeInfo).
+description: An estate agency's site - flats and houses to buy and to rent - with a street of the houses on sale drawn from their listings, price tags and a price slider, listings with enamel address plates and the house drawn small, a listing's page with its plan, the other flats in the house and a viewing form.
+author: Kosatka
+license: MIT
+# version - this release (the tag vX.Y.Z without its "v"); min_version -
+# the oldest engine release the theme works with.
+version: 0.1.0
+min_version: 0.2.6
+homepage: https://github.com/kosatka-cms/kosatka-theme-address
+tags: [dark, real-estate, catalogue, listings, agency, map, responsive]
+screenshot: screenshot.jpg
+# default_region - where new blocks go.
+default_region: bands
+regions:
+  # The header: the main menu (on a phone behind the Menu button).
+  - id: header
+    label: Header
+  # The header's end: a phone number.
+  - id: header_actions
+    label: Header actions
+  # Under the page's title, in the dark head (the front page's street - a
+  # View with the "street" template).
+  - id: hero
+    label: Hero
+  # The column beside the content (a list's map, sticky); under it on a
+  # narrow screen.
+  - id: sidebar
+    label: Sidebar
+  # Between the page's head and its content.
+  - id: content_top
+    label: Content top
+  - id: content_bottom
+    label: Content bottom
+  # Inside the node page (dynamic/page.html, forum/topic.html).
+  - id: content_inline
+    label: Inside content (content page)
+  # Bands across the window after the content, a block each, its title
+  # large.
+  - id: bands
+    label: Bands
+  # A dark band after the bands, its blocks side by side (the districts
+  # and their map).
+  - id: duo
+    label: Dark band, blocks side by side
+  # A white band at the end of the page, its blocks side by side (a text
+  # and a form).
+  - id: cta
+    label: Call to action
+  # The footer: its blocks side by side in columns.
+  - id: footer
+    label: Footer
+  # The footer's last line (the copyright block on a new site).
+  - id: footer_bottom
+    label: Footer bottom line
+# blocks - the blocks the theme comes with (entity.ThemeBlock): placed
+# when the theme gets its layout for the first time, unless the layout
+# has them.
+blocks:
+  - plugin: copyright
+    region: footer_bottom
+  - title: Powered by Kosatka CMS
+    region: footer_bottom
+    weight: 10
+    body: |
+      <p>Powered by <a href="https://github.com/kosatka-cms/kosatka" target="_blank" rel="noopener">Kosatka CMS</a></p>
+# settings - the theme's options on the Appearance page
+# (entity.ThemeSetting). The fields are named by their machine names;
+# an empty one - the theme does without it.
+settings:
+  - id: listing_type
+    label: The content type of the listings (its pages get the theme's listing page)
+    type: text
+    default: listing
+    max_length: 64
+  - id: price_field
+    label: "Field: the price (a number)"
+    type: text
+    default: field_price
+    max_length: 64
+  - id: old_price_field
+    label: "Field: the price before it was lowered (a number)"
+    type: text
+    default: field_old_price
+    max_length: 64
+  - id: deal_field
+    label: "Field: to buy or to rent (a list)"
+    type: text
+    default: field_deal
+    max_length: 64
+  - id: rent_value
+    label: The value of that list meaning "to rent" (its price is a month's)
+    type: text
+    default: rent
+    max_length: 64
+  - id: kind_field
+    label: "Field: a flat, a studio, a house (a list)"
+    type: text
+    default: field_kind
+    max_length: 64
+  - id: rooms_field
+    label: "Field: the rooms (a number)"
+    type: text
+    default: field_rooms
+    max_length: 64
+  - id: area_field
+    label: "Field: the area, square metres (a number)"
+    type: text
+    default: field_area
+    max_length: 64
+  - id: floor_field
+    label: "Field: the flat's storey (a number)"
+    type: text
+    default: field_floor
+    max_length: 64
+  - id: storeys_field
+    label: "Field: the storeys of the house (a number)"
+    type: text
+    default: field_storeys
+    max_length: 64
+  - id: walls_field
+    label: "Field: the walls (a list: brick, panel, monolith, wood)"
+    type: text
+    default: field_walls
+    max_length: 64
+  - id: year_field
+    label: "Field: the year the house was built (a number)"
+    type: text
+    default: field_year
+    max_length: 64
+  - id: house_field
+    label: "Field: the house (a taxonomy field, a term per house named as Park Road, 9)"
+    type: text
+    default: field_house
+    max_length: 64
+  - id: note_field
+    label: "Field: a line about the listing (a text)"
+    type: text
+    default: field_note
+    max_length: 64
+  - id: phone_field
+    label: "Field: the phone of the one who shows it (a phone)"
+    type: text
+    default: field_phone
+    max_length: 64
+  - id: listings_path
+    label: The address of the list of listings (the street's button leads there)
+    type: text
+    default: /listings
+    max_length: 200
+  - id: price_param
+    label: Its filter's parameter for the highest price
+    type: text
+    default: price
+    max_length: 64
+  - id: deal_param
+    label: Its filter's parameter for buying or renting (the street sends the value below)
+    type: text
+    default: deal
+    max_length: 64
+  - id: sale_value
+    label: The value of the deal field meaning "to buy" (the street shows these)
+    type: text
+    default: sale
+    max_length: 64
+  - id: house_param
+    label: Its filter's parameter for the house (an address plate leads to the house's listings; empty - to the house's page)
+    type: text
+    default: house
+    max_length: 64
+  - id: guest_links
+    label: Logging in and registration in the header
+    type: bool
+    default: false

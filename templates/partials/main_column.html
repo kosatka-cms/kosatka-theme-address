@@ -1,0 +1,24 @@
+{{/* main_column - the content row, under the head of the page
+     (a_page_head): the content (the content_top region, content, the
+     content_bottom region) and the sidebar beside it on a wide screen
+     (a list's map, sticky), under it on a narrow one, when its region has
+     blocks for this page and it isn't a service page. A listing's page
+     takes the whole window: its sections keep to the page's column
+     themselves. No row when the front page has nothing to show there. */}}
+{{define "main_column"}}
+{{$side := and (not .servicePage) (regionHasBlocks "sidebar" .)}}
+{{$empty := and .isHomepage (not .feedHTML) (not $side) (not (regionHasBlocks "content_top" .)) (not (regionHasBlocks "content_bottom" .))}}
+{{$listing := and .item .displaySections (eq (print .item.Node.Type) (themeSetting "listing_type"))}}
+{{if not $empty}}
+<div class="a-page{{if $side}} a-wrap a-page-side{{else if $listing}} a-page-full{{else}} a-wrap{{end}}">
+    <div class="content a-content">
+        {{template "region_blocks" (dict "Region" (region "content_top") "Ctx" .)}}
+
+        {{template "content" .}}
+
+        {{template "region_blocks" (dict "Region" (region "content_bottom") "Ctx" .)}}
+    </div>
+    {{if $side}}<aside class="a-side" aria-label="{{t "Sidebar"}}">{{template "sidebar.html" .}}</aside>{{end}}
+</div>
+{{end}}
+{{end}}

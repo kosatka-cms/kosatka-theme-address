@@ -1,0 +1,25 @@
+{{/* The address footer, a dark band: the marker and the site's name, the
+     footer region's blocks side by side in columns, a line with the
+     footer_bottom region (the copyright block, the theme's - theme.yaml
+     "blocks"); the engine's scripts, the theme's (houses.js draws the
+     houses, address.js the rest) and the document end (html_scripts,
+     html_end). */}}
+{{define "footer"}}
+<footer class="site-footer a-footer">
+    <div class="a-wrap a-footer-columns">
+        <a class="a-footer-brand" href="{{localURL "/"}}">{{template "a_marker" "a-brand-mark"}}<span>{{.siteName}}</span></a>
+        {{if regionHasBlocks "footer" .}}
+        <div class="site-footer-region a-footer-blocks">
+            {{template "region_blocks" (dict "Region" (region "footer") "Ctx" .)}}
+        </div>
+        {{end}}
+    </div>
+    <div class="a-wrap a-footer-row">
+        {{template "region_blocks" (dict "Region" (region "footer_bottom") "Ctx" .)}}
+    </div>
+</footer>
+{{template "html_scripts" .}}
+<script src="{{ themeJS "houses" }}" defer></script>
+<script src="{{ themeJS "address" }}" defer></script>
+{{template "html_end" .}}
+{{end}}

@@ -1,0 +1,46 @@
+{{/* The address header, on the dark head of the page: the engine's
+     document start (html_start), then a map marker and the site's name
+     (its logo when it has one), the header region (the main menu), the
+     header_actions region (a phone number), the account: a guest's links
+     (the "guest_links" setting), a signed-in user's menu (the engine's
+     user_menu block). On a phone the menu, the actions and the account
+     are behind the Menu button (address.js), open over the whole screen;
+     without the script they follow one another. The engine's markup
+     classes are kept (site-header, site-account) so base.css and app.js
+     work as in the engine's look. */}}
+{{define "header"}}
+{{template "html_start" .}}
+
+<header class="site-header a-header" role="banner">
+    <div class="a-wrap a-header-inner">
+        <a class="site-branding a-branding" href="{{localURL "/"}}" rel="home">
+            {{if .siteLogoURI}}<img class="a-logo" src="{{.siteLogoURI}}" alt="{{.siteName}}">{{else}}{{template "a_marker" "a-brand-mark"}}<span class="site-name a-name">{{.siteName}}</span>{{end}}
+        </a>
+        <button type="button" class="a-menu-toggle" aria-expanded="false" aria-controls="a-menu" hidden>
+            <svg class="a-menu-open" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4h18M1 10h18M1 16h18"/></svg>
+            <svg class="a-menu-close" aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 3l14 14M17 3L3 17"/></svg>
+            <span>{{t "Menu"}}</span>
+        </button>
+        {{if regionHasBlocks "header" .}}
+        <div class="site-header-region" id="a-menu">
+            {{template "region_blocks" (dict "Region" (region "header") "Ctx" .)}}
+        </div>
+        {{end}}
+        {{if regionHasBlocks "header_actions" .}}
+        <div class="a-header-actions">
+            {{template "region_blocks" (dict "Region" (region "header_actions") "Ctx" .)}}
+        </div>
+        {{end}}
+        {{if .user}}
+        <nav class="site-account" aria-label="{{t "User menu"}}">
+            {{template "block_user_menu" .}}
+        </nav>
+        {{else if themeSetting "guest_links"}}
+        <nav class="site-account" aria-label="{{t "User menu"}}">
+            <a href="/login">{{t "Log in"}}</a>
+            {{if registrationOpen}}<a href="/user/register">{{t "Registration"}}</a>{{end}}
+        </nav>
+        {{end}}
+    </div>
+</header>
+{{end}}

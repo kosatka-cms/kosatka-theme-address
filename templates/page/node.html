@@ -1,0 +1,64 @@
+{{/* page_node - a content item's page (dynamic/page.html), without what
+     its head shows (a_page_head: the title, the gallery, the price).
+       - A listing (the type the listing_type setting names): its texts
+         on the left and its short fields beside them (a table of
+         figures: the engine's lines, "Label: value"); then its other
+         pictures (a plan) and its other blocks (a map: "What's nearby"),
+         each under its label (the engine's, styled as a heading); its first picture field is the head's
+         gallery. The attached Views follow (the other flats of its house,
+         views/house.html; similar ones), each a section of its own.
+       - Any other item: its fields as the engine lays them out, in a
+         column of text. */}}
+{{define "page_node"}}
+{{$ctx := .}}
+{{$listing := and .displaySections (eq (print .item.Node.Type) (themeSetting "listing_type"))}}
+{{template "node_moderation_notice" .}}
+<article class="node a-node{{template "node_status_class" .}}{{if $listing}} a-listing{{end}}">
+    {{if $listing}}
+    {{$gallery := 0}}{{range .item.Fields}}{{if and (not $gallery) (eq (print .FieldType) "image")}}{{$gallery = .ID}}{{end}}{{end}}
+    {{/* Rendered parts joined as text: output with rawHTML (each part is
+         escaped by its own template). */}}
+    {{$texts := ""}}{{$facts := ""}}
+    {{range $i, $sec := .displaySections}}
+    {{if $sec.Body}}{{$texts = print $texts (renderBlock "a_text" (dict "Ctx" $ctx "Field" $sec.Body))}}
+    {{else if not (or $sec.Image $sec.Formatted $sec.Blocks)}}{{$facts = print $facts (renderBlock "node_sections" (dict "Ctx" $ctx "Sections" (slice $ctx.displaySections $i (add $i 1)) "Block" true))}}{{end}}
+    {{end}}
+    {{if or $texts $facts}}
+    <div class="a-wrap a-listing-about{{if and $texts $facts}} a-listing-two{{end}}">
+        {{if $texts}}<div class="a-listing-texts">{{rawHTML $texts}}</div>{{end}}
+        {{if $facts}}<div class="a-listing-facts">{{rawHTML $facts}}</div>{{end}}
+    </div>
+    {{end}}
+    {{range $i, $sec := .displaySections}}
+    {{if and $sec.Image (ne $sec.Image.ID $gallery)}}
+    <section class="a-wrap a-section a-listing-pictures">
+        {{if $sec.Image.ShowLabel}}<h2 class="a-section-title">{{$sec.Image.Label}}</h2>{{end}}
+        <div class="a-pictures" data-lightbox>
+            {{range index $ctx.imageFieldItems $sec.Image.ID}}<a href="{{.Lightbox.Src}}" class="content-image-link" data-pswp-width="{{.Lightbox.Width}}" data-pswp-height="{{.Lightbox.Height}}"{{with photoSwipeCaption .Alt ""}} data-pswp-caption-html="{{.}}"{{end}}>{{img .Picture (or .Alt $sec.Image.Label)}}</a>{{end}}
+        </div>
+    </section>
+    {{else if or $sec.Formatted $sec.Blocks}}
+    <section class="a-wrap a-section">
+        {{template "node_sections" (dict "Ctx" $ctx "Sections" (slice $ctx.displaySections $i (add $i 1)) "Block" true)}}
+    </section>
+    {{end}}
+    {{end}}
+    <div class="a-wrap">{{template "node_module_links" .}}</div>
+    <div class="a-listing-footer">{{template "node_footer" .}}</div>
+    {{else}}
+    <div class="a-text">
+        {{renderSuggestion "node_sections" .item.Node.Type .}}
+        {{template "node_footer" .}}
+    </div>
+    {{end}}
+</article>
+{{end}}
+
+{{/* a_text - a text field's value under its label (dict "Ctx" "Field"),
+     as the engine shows it. */}}
+{{define "a_text"}}
+<section class="a-listing-text">
+    {{if .Field.ShowLabel}}<h2 class="a-section-title">{{.Field.Label}}</h2>{{end}}
+    <div class="node-content">{{template "node_body_value" (dict "Field" .Field "Value" (index .Ctx.item.Values .Field.ID) "Format" (index .Ctx.item.TextFormats .Field.ID))}}</div>
+</section>
+{{end}}

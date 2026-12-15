@@ -1,0 +1,7 @@
+{{/* teaser_node - a content item on a term's page (a house's, a
+     district's): a listing (the type the setting listing_type names) as a
+     row of the list (a_item, partials/address.html), anything else as the
+     engine's card. */}}
+{{define "teaser_node"}}
+{{if eq (print .Node.Type) (themeSetting "listing_type")}}{{template "a_item" (dict "It" . "Shape" "row")}}{{else}}{{template "teaser_default" .}}{{end}}
+{{end}}

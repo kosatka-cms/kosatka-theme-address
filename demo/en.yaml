@@ -1,0 +1,1122 @@
+# The address theme's demo site (app install -demo-set address): an
+# estate agency in a small river town - flats and houses for sale and to
+# rent, each with its photos, figures, house, district, a pin on the map
+# and a few with a plan. The front page is the theme's: the street of the
+# houses on sale with a price slider, the new ones, the lowered prices,
+# the districts with the map, a form to call the agency. The list has
+# filters in the head and the map beside it; a listing's page - its
+# gallery, figures, plan, the other flats of its house and similar ones.
+# Everything here is ordinary content, lists (Views) and blocks, edited
+# in the admin. The town and its streets are made up; the pins stand on
+# a real map. The pictures are the theme's own (demo/images), copied
+# into the site's files on install.
+site:
+  slogan: Flats and houses in Riverford
+  front_page_view: new_week
+  main_menu: main
+  footer_menu: footer
+
+users:
+  - buyer_nina
+  - seller_omar
+
+image_styles:
+  - {name: address_list, label: Listing in a list, width: 960, height: 680, mode: fill, anchor: focal, hidpi: false}
+  - {name: address_photo, label: Listing's photo, width: 1440, height: 960, mode: fill, anchor: focal, hidpi: false}
+
+vocabularies:
+  - name: houses
+    label: Houses
+    path: houses
+    terms:
+      - "Pine Street, 8"
+      - "Lake Street, 4"
+      - "Pine Street, 15"
+      - "Bridge Street, 7"
+      - "Mill Street, 6"
+      - "Station Road, 40"
+      - "The Embankment, 3"
+      - "Garden Street, 14"
+      - "Bridge Street, 18"
+      - "The Embankment, 11"
+      - "Park Road, 5"
+      - "Park Road, 9"
+      - "Station Road, 31"
+      - "Shore Street, 2"
+      - "Star Avenue, 23"
+      - "Star Avenue, 21"
+      - "Star Avenue, 19"
+  - name: districts
+    label: Districts
+    path: districts
+    terms:
+      - {name: "Old Town", description: "<p>Pre-war houses, a tram and quiet yards.</p>"}
+      - {name: "Embankment", description: "<p>Tall windows and a walk by the river.</p>"}
+      - {name: "Station", description: "<p>Five minutes on foot to the train.</p>"}
+      - {name: "New Gardens", description: "<p>New houses, schools and a big park.</p>"}
+      - {name: "Pinewood", description: "<p>Your own plot, pines and the lake.</p>"}
+
+field_storages:
+  # For sale or to rent: the theme's settings name the field and the
+  # value that is a rent (shown "a month").
+  - name: field_deal
+    type: list
+    options:
+      - {value: sale, label: Buy}
+      - {value: rent, label: Rent}
+  # The first option is not named in the size line ("3 rooms, 78 m²"),
+  # the others are ("Studio, 31.6 m²", "House, 4 rooms, 96 m²").
+  - name: field_kind
+    type: list
+    options:
+      - {value: flat, label: Flat}
+      - {value: studio, label: Studio}
+      - {value: house, label: House}
+  - {name: field_price, type: number, config: {number_kind: integer, prefix: "$"}}
+  - {name: field_old_price, type: number, config: {number_kind: integer, prefix: "$"}}
+  - {name: field_rooms, type: number, config: {number_kind: integer}}
+  - {name: field_area, type: number, config: {number_kind: decimal, decimals: 1, suffix: " m²"}}
+  - {name: field_living, type: number, config: {number_kind: decimal, decimals: 1, suffix: " m²"}}
+  - {name: field_kitchen, type: number, config: {number_kind: decimal, decimals: 1, suffix: " m²"}}
+  - {name: field_floor, type: number, config: {number_kind: integer}}
+  - {name: field_storeys, type: number, config: {number_kind: integer}}
+  # The walls draw the house: brick (before 1945 - an old house with a
+  # tall roof), panel, monolith, wood (a cottage). Written small: they
+  # go inside a line ("Floor 4 of 5, brick, built 1958").
+  - name: field_walls
+    type: list
+    options:
+      - {value: brick, label: brick}
+      - {value: panel, label: panel}
+      - {value: monolith, label: monolith}
+      - {value: wood, label: wood}
+  - {name: field_year, type: number, config: {number_kind: integer}}
+  - {name: field_house, type: taxonomy, vocabulary: houses}
+  - {name: field_district, type: taxonomy, vocabulary: districts}
+  - {name: field_note, type: text}
+  - {name: field_phone, type: phone}
+  - {name: field_where, type: location}
+  - {name: field_photos, type: image, multiple: true}
+  - {name: field_plan, type: image}
+
+content_types:
+  - name: listing
+    label: Listing
+    description: A flat or a house for sale or to rent - its photos, figures, house and place on the map.
+    path: listings
+    comments: hidden
+    fields:
+      - {storage: field_photos, label: Photos, show_on_detail: true, detail_image_style: address_photo, list_image_style: address_list, sort_order: 0, display_order: 0}
+      - {storage: field_deal, label: Deal, required: true, sort_order: 10, display_order: 1}
+      - {storage: field_kind, label: Kind, required: true, sort_order: 20, display_order: 2}
+      - {storage: field_price, label: Price, required: true, sort_order: 30, display_order: 3}
+      - {storage: field_old_price, label: The price before, sort_order: 40, display_order: 4}
+      - {storage: field_rooms, label: Rooms, show_on_detail: true, show_label: true, sort_order: 50, display_order: 10}
+      - {storage: field_area, label: Area, show_on_detail: true, show_label: true, sort_order: 60, display_order: 11}
+      - {storage: field_living, label: Living area, show_on_detail: true, show_label: true, sort_order: 70, display_order: 12}
+      - {storage: field_kitchen, label: Kitchen, show_on_detail: true, show_label: true, sort_order: 80, display_order: 13}
+      - {storage: field_floor, label: Floor, show_on_detail: true, show_label: true, sort_order: 90, display_order: 14}
+      - {storage: field_storeys, label: Storeys in the house, show_on_detail: true, show_label: true, sort_order: 100, display_order: 15}
+      - {storage: field_walls, label: Walls, show_on_detail: true, show_label: true, sort_order: 110, display_order: 16}
+      - {storage: field_year, label: Built, show_on_detail: true, show_label: true, sort_order: 120, display_order: 17}
+      - {storage: field_house, label: House, show_on_detail: true, show_label: true, sort_order: 130, display_order: 18}
+      - {storage: field_district, label: District, show_on_detail: true, show_label: true, sort_order: 140, display_order: 19}
+      - {storage: field_note, label: In a few words, sort_order: 150, display_order: 5}
+      - {storage: field_phone, label: Phone, sort_order: 160, display_order: 6}
+      - {storage: field_body, label: About, widget: textarea, text_formats: [basic_html, plain_text], show_on_detail: true, renders_in_body: true, sort_order: 170, display_order: 9}
+      - {storage: field_plan, label: Plan, show_on_detail: true, show_label: true, sort_order: 180, display_order: 30}
+      - {storage: field_where, label: "What's nearby", show_on_detail: true, show_label: true, formatter: maps_map, sort_order: 190, display_order: 40}
+
+nodes:
+  - key: sadovaya14
+    type: listing
+    title: "3-room flat, Garden Street, 14"
+    ago: 2h
+    fields:
+      field_photos: {file: images/sadovaya14.webp, alt: "Garden Street, 14: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 218000
+      field_rooms: 3
+      field_area: 78.4
+      field_living: 49
+      field_kitchen: 11
+      field_floor: 4
+      field_storeys: 5
+      field_walls: brick
+      field_year: 1958
+      field_house: "Garden Street, 14"
+      field_district: "Old Town"
+      field_note: "Windows on the square and on a quiet yard"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37984, -2.33110", address: "Garden Street, 14, Riverford"}
+      field_plan: {file: images/plan-sadovaya14.webp, alt: "Plan: the areas in square metres"}
+      field_body: |
+        <p>Windows on the square and on a quiet yard.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: naber11b
+    type: listing
+    title: "2-room flat, The Embankment, 11"
+    ago: 26h
+    fields:
+      field_photos: {file: images/naber11b.webp, alt: "The Embankment, 11: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 238000
+      field_rooms: 2
+      field_area: 61.4
+      field_living: 38.1
+      field_kitchen: 9.2
+      field_floor: 2
+      field_storeys: 6
+      field_walls: brick
+      field_year: 1936
+      field_house: "The Embankment, 11"
+      field_district: "Embankment"
+      field_note: "A study with a wall of books, a quiet yard"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37540, -2.31750", address: "The Embankment, 11, Riverford"}
+      field_body: |
+        <p>A study with a wall of books, a quiet yard.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: zvezd21
+    type: listing
+    title: "Studio, Star Avenue, 21"
+    ago: 50h
+    fields:
+      field_photos: {file: images/zvezd21.webp, alt: "Star Avenue, 21: inside"}
+      field_deal: sale
+      field_kind: studio
+      field_price: 104000
+      field_rooms: 1
+      field_area: 31.6
+      field_living: 22
+      field_kitchen: 6
+      field_floor: 15
+      field_storeys: 22
+      field_walls: monolith
+      field_year: 2023
+      field_house: "Star Avenue, 21"
+      field_district: "New Gardens"
+      field_note: "Floor-to-ceiling windows, the builder's finish"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37156, -2.30160", address: "Star Avenue, 21, Riverford"}
+      field_body: |
+        <p>Floor-to-ceiling windows, the builder's finish.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: sosnovaya8
+    type: listing
+    title: "House, Pine Street, 8"
+    ago: 62h
+    fields:
+      field_photos: {file: images/sosnovaya8.webp, alt: "Pine Street, 8: inside"}
+      field_deal: sale
+      field_kind: house
+      field_price: 168000
+      field_rooms: 4
+      field_area: 96
+      field_living: 58
+      field_kitchen: 14
+      field_storeys: 2
+      field_walls: wood
+      field_year: 1987
+      field_house: "Pine Street, 8"
+      field_district: "Pinewood"
+      field_note: "A plot of 1,200 m², a stove and a sauna"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.38512, -2.30440", address: "Pine Street, 8, Riverford"}
+      field_body: |
+        <p>A plot of 1,200 m², a stove and a sauna.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: zvezd21c
+    type: listing
+    title: "3-room flat, Star Avenue, 21"
+    ago: 74h
+    fields:
+      field_photos:
+        - {file: images/zvezd21c.webp, alt: "The living room, the table"}
+        - {file: images/zvezd21c-2.webp, alt: "The living room, the sofa"}
+        - {file: images/zvezd21c-3.webp, alt: "The kitchen"}
+        - {file: images/zvezd21c-4.webp, alt: "The bedroom"}
+        - {file: images/zvezd21c-5.webp, alt: "The study"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 248000
+      field_rooms: 3
+      field_area: 82.6
+      field_living: 54.4
+      field_kitchen: 12.2
+      field_floor: 18
+      field_storeys: 22
+      field_walls: monolith
+      field_year: 2023
+      field_house: "Star Avenue, 21"
+      field_district: "New Gardens"
+      field_note: "Floor-to-ceiling windows on two sides"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37156, -2.30160", address: "Star Avenue, 21, Riverford"}
+      field_plan: {file: images/plan-zvezd21c.webp, alt: "Plan: Living room 28.4, bedroom 15.8, kitchen 12.2, study 10.2, hall 10.6, bathroom 5.4"}
+      field_body: |
+        <p>In the morning the sun is in the living room and the bedroom, in the evening - in the kitchen and the study. The living room takes a sofa and a table for six.</p>
+        <p>The house was finished in 2023, the flat - a year later. The kitchen and the wardrobes stay, the rest of the furniture is open to talk. One owner, the papers are ready.</p>
+  - key: naber3
+    type: listing
+    title: "4-room flat, The Embankment, 3"
+    ago: 86h
+    fields:
+      field_photos: {file: images/naber3.webp, alt: "The Embankment, 3: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 490000
+      field_rooms: 4
+      field_area: 124
+      field_living: 81
+      field_kitchen: 17
+      field_floor: 3
+      field_storeys: 4
+      field_walls: brick
+      field_year: 1911
+      field_house: "The Embankment, 3"
+      field_district: "Embankment"
+      field_note: "A library in the bay window, a view of the river"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37888, -2.32020", address: "The Embankment, 3, Riverford"}
+      field_plan: {file: images/plan-naber3.webp, alt: "Plan: the areas in square metres"}
+      field_body: |
+        <p>A library in the bay window, a view of the river.</p>
+        <p>One owner, the papers are ready. We show it any day from ten to eight - call, and we will meet you at the door.</p>
+  - key: park9c
+    type: listing
+    title: "3-room flat, Park Road, 9"
+    ago: 98h
+    fields:
+      field_photos: {file: images/park9c.webp, alt: "Park Road, 9: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 144000
+      field_rooms: 3
+      field_area: 63.8
+      field_living: 39.6
+      field_kitchen: 9.6
+      field_floor: 2
+      field_storeys: 9
+      field_walls: panel
+      field_year: 1979
+      field_house: "Park Road, 9"
+      field_district: "New Gardens"
+      field_note: "The children's room on the sunny side"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36694, -2.30520", address: "Park Road, 9, Riverford"}
+      field_body: |
+        <p>The children's room on the sunny side. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: vokzal31
+    type: listing
+    title: "2-room flat, Station Road, 31"
+    ago: 110h
+    fields:
+      field_deal: sale
+      field_kind: flat
+      field_price: 114000
+      field_rooms: 2
+      field_area: 49.5
+      field_living: 30
+      field_kitchen: 8.6
+      field_floor: 6
+      field_storeys: 9
+      field_walls: panel
+      field_year: 1982
+      field_house: "Station Road, 31"
+      field_district: "Station"
+      field_note: "Windows on the yard, a school nearby"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36772, -2.32460", address: "Station Road, 31, Riverford"}
+      field_body: |
+        <p>Windows on the yard, a school nearby. We measured every room ourselves: the plan and the figures here are true to the centimetre.</p>
+        <p>The neighbours are quiet, the stairs are clean, the shops are round the corner.</p>
+  - key: vokzal40
+    type: listing
+    title: "2-room flat, Station Road, 40"
+    ago: 122h
+    fields:
+      field_photos: {file: images/vokzal40.webp, alt: "Station Road, 40: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 118000
+      field_old_price: 126000
+      field_rooms: 2
+      field_area: 47.8
+      field_living: 28
+      field_kitchen: 11.6
+      field_floor: 2
+      field_storeys: 5
+      field_walls: brick
+      field_year: 1964
+      field_house: "Station Road, 40"
+      field_district: "Station"
+      field_note: "The kitchen opened up, a balcony"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37132, -2.32770", address: "Station Road, 40, Riverford"}
+      field_plan: {file: images/plan-vokzal40.webp, alt: "Plan: the areas in square metres"}
+      field_body: |
+        <p>The kitchen opened up, a balcony. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: fabr6b
+    type: listing
+    title: "2-room flat, Mill Street, 6"
+    ago: 146h
+    fields:
+      field_photos: {file: images/fabr6b.webp, alt: "Mill Street, 6: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 178000
+      field_rooms: 2
+      field_area: 71.5
+      field_living: 44.3
+      field_kitchen: 10.7
+      field_floor: 3
+      field_storeys: 4
+      field_walls: brick
+      field_year: 1929
+      field_house: "Mill Street, 6"
+      field_district: "Station"
+      field_note: "Brick walls, ceilings of 3.5 metres"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36874, -2.33450", address: "Mill Street, 6, Riverford"}
+      field_body: |
+        <p>Brick walls, ceilings of 3.5 metres. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: naber11
+    type: listing
+    title: "3-room flat, The Embankment, 11"
+    ago: 158h
+    fields:
+      field_photos: {file: images/naber11.webp, alt: "The Embankment, 11: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 356000
+      field_old_price: 378000
+      field_rooms: 3
+      field_area: 92.5
+      field_living: 58
+      field_kitchen: 14
+      field_floor: 5
+      field_storeys: 6
+      field_walls: brick
+      field_year: 1936
+      field_house: "The Embankment, 11"
+      field_district: "Embankment"
+      field_note: "Oak parquet, windows on both sides"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37540, -2.31750", address: "The Embankment, 11, Riverford"}
+      field_body: |
+        <p>Oak parquet, windows on both sides.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: zvezd23
+    type: listing
+    title: "2-room flat, Star Avenue, 23"
+    ago: 170h
+    fields:
+      field_photos: {file: images/zvezd23.webp, alt: "Star Avenue, 23: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 174000
+      field_old_price: 184000
+      field_rooms: 2
+      field_area: 61.2
+      field_living: 33
+      field_kitchen: 15
+      field_floor: 9
+      field_storeys: 17
+      field_walls: monolith
+      field_year: 2021
+      field_house: "Star Avenue, 23"
+      field_district: "New Gardens"
+      field_note: "Windows to the west, a storeroom in the house"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37402, -2.30570", address: "Star Avenue, 23, Riverford"}
+      field_body: |
+        <p>Windows to the west, a storeroom in the house. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: sosnovaya15
+    type: listing
+    title: "House, Pine Street, 15"
+    ago: 194h
+    fields:
+      field_photos: {file: images/sosnovaya15.webp, alt: "Pine Street, 15: inside"}
+      field_deal: sale
+      field_kind: house
+      field_price: 138000
+      field_rooms: 3
+      field_area: 78
+      field_living: 45
+      field_kitchen: 12
+      field_storeys: 2
+      field_walls: wood
+      field_year: 1994
+      field_house: "Pine Street, 15"
+      field_district: "Pinewood"
+      field_note: "A plot of 800 m², a garage and an orchard"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.38224, -2.30820", address: "Pine Street, 15, Riverford"}
+      field_body: |
+        <p>A plot of 800 m², a garage and an orchard. We measured every room ourselves: the plan and the figures here are true to the centimetre.</p>
+        <p>The neighbours are quiet, the stairs are clean, the shops are round the corner.</p>
+  - key: fabr6
+    type: listing
+    title: "1-room flat, Mill Street, 6"
+    ago: 206h
+    fields:
+      field_photos: {file: images/fabr6.webp, alt: "Mill Street, 6: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 92000
+      field_rooms: 1
+      field_area: 38.4
+      field_living: 19
+      field_kitchen: 13
+      field_floor: 1
+      field_storeys: 4
+      field_walls: brick
+      field_year: 1929
+      field_house: "Mill Street, 6"
+      field_district: "Station"
+      field_note: "A former spinning mill, windows two metres by two"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36874, -2.33450", address: "Mill Street, 6, Riverford"}
+      field_body: |
+        <p>A former spinning mill, windows two metres by two. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: zvezd21b
+    type: listing
+    title: "1-room flat, Star Avenue, 21"
+    ago: 218h
+    fields:
+      field_photos: {file: images/zvezd21b.webp, alt: "Star Avenue, 21: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 126000
+      field_rooms: 1
+      field_area: 39.7
+      field_living: 24.6
+      field_kitchen: 6.0
+      field_floor: 11
+      field_storeys: 22
+      field_walls: monolith
+      field_year: 2023
+      field_house: "Star Avenue, 21"
+      field_district: "New Gardens"
+      field_note: "Nobody has lived here, move in at once"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37156, -2.30160", address: "Star Avenue, 21, Riverford"}
+      field_body: |
+        <p>Nobody has lived here, move in at once. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: mostovaya18
+    type: listing
+    title: "4-room flat, Bridge Street, 18"
+    ago: 242h
+    fields:
+      field_photos: {file: images/mostovaya18.webp, alt: "Bridge Street, 18: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 390000
+      field_rooms: 4
+      field_area: 108
+      field_living: 70
+      field_kitchen: 16
+      field_floor: 3
+      field_storeys: 4
+      field_walls: brick
+      field_year: 1914
+      field_house: "Bridge Street, 18"
+      field_district: "Old Town"
+      field_note: "The piano stays, ceilings of 3.4 metres"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37660, -2.33390", address: "Bridge Street, 18, Riverford"}
+      field_body: |
+        <p>The piano stays, ceilings of 3.4 metres. We measured every room ourselves: the plan and the figures here are true to the centimetre.</p>
+        <p>The neighbours are quiet, the stairs are clean, the shops are round the corner.</p>
+  - key: bereg2
+    type: listing
+    title: "3-room flat, Shore Street, 2"
+    ago: 254h
+    fields:
+      field_photos: {file: images/bereg2.webp, alt: "Shore Street, 2: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 198000
+      field_old_price: 210000
+      field_rooms: 3
+      field_area: 84
+      field_living: 52
+      field_kitchen: 10.4
+      field_floor: 7
+      field_storeys: 9
+      field_walls: panel
+      field_year: 1984
+      field_house: "Shore Street, 2"
+      field_district: "Embankment"
+      field_note: "Both bridges in view from the balcony"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37642, -2.31010", address: "Shore Street, 2, Riverford"}
+      field_body: |
+        <p>Both bridges in view from the balcony.</p>
+        <p>One owner, the papers are ready. We show it any day from ten to eight - call, and we will meet you at the door.</p>
+  - key: park5
+    type: listing
+    title: "3-room flat, Park Road, 5"
+    ago: 266h
+    fields:
+      field_photos: {file: images/park5.webp, alt: "Park Road, 5: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 158000
+      field_rooms: 3
+      field_area: 71.3
+      field_living: 45
+      field_kitchen: 9
+      field_floor: 3
+      field_storeys: 5
+      field_walls: panel
+      field_year: 1971
+      field_house: "Park Road, 5"
+      field_district: "New Gardens"
+      field_note: "A school and the park across the road"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37066, -2.30740", address: "Park Road, 5, Riverford"}
+      field_body: |
+        <p>A school and the park across the road. We measured every room ourselves: the plan and the figures here are true to the centimetre.</p>
+        <p>The neighbours are quiet, the stairs are clean, the shops are round the corner.</p>
+  - key: sadovaya14b
+    type: listing
+    title: "2-room flat, Garden Street, 14"
+    ago: 290h
+    fields:
+      field_photos: {file: images/sadovaya14b.webp, alt: "Garden Street, 14: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 152000
+      field_old_price: 164000
+      field_rooms: 2
+      field_area: 54.1
+      field_living: 33.5
+      field_kitchen: 8.1
+      field_floor: 1
+      field_storeys: 5
+      field_walls: brick
+      field_year: 1958
+      field_house: "Garden Street, 14"
+      field_district: "Old Town"
+      field_note: "A separate entrance can be made"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37984, -2.33110", address: "Garden Street, 14, Riverford"}
+      field_body: |
+        <p>A separate entrance can be made.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: park9
+    type: listing
+    title: "1-room flat, Park Road, 9"
+    ago: 314h
+    fields:
+      field_photos: {file: images/park9.webp, alt: "Park Road, 9: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 98000
+      field_rooms: 1
+      field_area: 36.9
+      field_living: 18
+      field_kitchen: 8.6
+      field_floor: 5
+      field_storeys: 9
+      field_walls: panel
+      field_year: 1979
+      field_house: "Park Road, 9"
+      field_district: "New Gardens"
+      field_note: "A glazed loggia, just redone"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36694, -2.30520", address: "Park Road, 9, Riverford"}
+      field_body: |
+        <p>A glazed loggia, just redone. The rooms are separate, the bathroom too, and the windows close tight against the street.</p>
+        <p>The owners have already bought a new home, so you can move in soon after the deal.</p>
+  - key: zvezd19
+    type: listing
+    title: "Studio, Star Avenue, 19"
+    ago: 338h
+    fields:
+      field_photos: {file: images/zvezd19.webp, alt: "Star Avenue, 19: inside"}
+      field_deal: sale
+      field_kind: studio
+      field_price: 100000
+      field_rooms: 1
+      field_area: 27.5
+      field_living: 19
+      field_kitchen: 5
+      field_floor: 20
+      field_storeys: 22
+      field_walls: monolith
+      field_year: 2023
+      field_house: "Star Avenue, 19"
+      field_district: "New Gardens"
+      field_note: "The river and the whole centre in view"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36904, -2.29880", address: "Star Avenue, 19, Riverford"}
+      field_plan: {file: images/plan-zvezd19.webp, alt: "Plan: the areas in square metres"}
+      field_body: |
+        <p>The river and the whole centre in view.</p>
+        <p>One owner, the papers are ready. We show it any day from ten to eight - call, and we will meet you at the door.</p>
+  - key: park9b
+    type: listing
+    title: "2-room flat, Park Road, 9"
+    ago: 362h
+    fields:
+      field_photos: {file: images/park9b.webp, alt: "Park Road, 9: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 128000
+      field_rooms: 2
+      field_area: 51.2
+      field_living: 31.7
+      field_kitchen: 7.7
+      field_floor: 8
+      field_storeys: 9
+      field_walls: panel
+      field_year: 1979
+      field_house: "Park Road, 9"
+      field_district: "New Gardens"
+      field_note: "A view of the park, new wiring"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36694, -2.30520", address: "Park Road, 9, Riverford"}
+      field_body: |
+        <p>A view of the park, new wiring. We measured every room ourselves: the plan and the figures here are true to the centimetre.</p>
+        <p>The neighbours are quiet, the stairs are clean, the shops are round the corner.</p>
+  - key: mostovaya7
+    type: listing
+    title: "2-room flat, Bridge Street, 7"
+    ago: 386h
+    fields:
+      field_photos: {file: images/mostovaya7.webp, alt: "Bridge Street, 7: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 192000
+      field_rooms: 2
+      field_area: 56.6
+      field_living: 33
+      field_kitchen: 12.5
+      field_floor: 2
+      field_storeys: 3
+      field_walls: brick
+      field_year: 1902
+      field_house: "Bridge Street, 7"
+      field_district: "Old Town"
+      field_note: "Ceilings of 3.4 metres, a closed courtyard"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37666, -2.32650", address: "Bridge Street, 7, Riverford"}
+      field_body: |
+        <p>Ceilings of 3.4 metres, a closed courtyard.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: zvezd21a
+    type: listing
+    title: "2-room flat, Star Avenue, 21"
+    ago: 410h
+    fields:
+      field_photos: {file: images/zvezd21a.webp, alt: "Star Avenue, 21: inside"}
+      field_deal: sale
+      field_kind: flat
+      field_price: 162000
+      field_rooms: 2
+      field_area: 58.3
+      field_living: 36.1
+      field_kitchen: 8.7
+      field_floor: 6
+      field_storeys: 22
+      field_walls: monolith
+      field_year: 2023
+      field_house: "Star Avenue, 21"
+      field_district: "New Gardens"
+      field_note: "A kitchen along the whole wall, it stays"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37156, -2.30160", address: "Star Avenue, 21, Riverford"}
+      field_body: |
+        <p>A kitchen along the whole wall, it stays.</p>
+        <p>One owner, the papers are ready. We show it any day from ten to eight - call, and we will meet you at the door.</p>
+  - key: ozernaya4
+    type: listing
+    title: "House, Lake Street, 4"
+    ago: 458h
+    fields:
+      field_photos: {file: images/ozernaya4.webp, alt: "Lake Street, 4: inside"}
+      field_deal: sale
+      field_kind: house
+      field_price: 284000
+      field_old_price: 310000
+      field_rooms: 5
+      field_area: 142
+      field_living: 86
+      field_kitchen: 19
+      field_storeys: 2
+      field_walls: wood
+      field_year: 2016
+      field_house: "Lake Street, 4"
+      field_district: "Pinewood"
+      field_note: "Three minutes to the lake, heated floors"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.38146, -2.30175", address: "Lake Street, 4, Riverford"}
+      field_body: |
+        <p>Three minutes to the lake, heated floors.</p>
+        <p>The house is looked after: the roof and the pipes were renewed, the yard is closed for cars. The furniture can stay if you like it.</p>
+  - key: park9d
+    type: listing
+    title: "2-room flat to rent, Park Road, 9"
+    ago: 14h
+    fields:
+      field_photos: {file: images/park9b.webp, alt: "Park Road, 9: inside"}
+      field_deal: rent
+      field_kind: flat
+      field_price: 1150
+      field_rooms: 2
+      field_area: 48.2
+      field_living: 29.9
+      field_kitchen: 7.2
+      field_floor: 4
+      field_storeys: 9
+      field_walls: panel
+      field_year: 1979
+      field_house: "Park Road, 9"
+      field_district: "New Gardens"
+      field_note: "Furnished, pets welcome"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.36694, -2.30520", address: "Park Road, 9, Riverford"}
+      field_body: |
+        <p>Furnished, pets welcome. The rent includes the house charges; the bills for light and water are by the meters.</p>
+        <p>For a year or longer, a deposit of one month. Viewings every day from ten to eight.</p>
+  - key: zvezd23b
+    type: listing
+    title: "Studio to rent, Star Avenue, 23"
+    ago: 38h
+    fields:
+      field_photos: {file: images/zvezd23.webp, alt: "Star Avenue, 23: inside"}
+      field_deal: rent
+      field_kind: studio
+      field_price: 1300
+      field_rooms: 1
+      field_area: 29.8
+      field_living: 18.5
+      field_kitchen: 6.0
+      field_floor: 12
+      field_storeys: 17
+      field_walls: monolith
+      field_year: 2021
+      field_house: "Star Avenue, 23"
+      field_district: "New Gardens"
+      field_note: "New furniture and appliances"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37402, -2.30570", address: "Star Avenue, 23, Riverford"}
+      field_body: |
+        <p>New furniture and appliances. The rent includes the house charges; the bills for light and water are by the meters.</p>
+        <p>For a year or longer, a deposit of one month. Viewings every day from ten to eight.</p>
+  - key: sadovaya14c
+    type: listing
+    title: "1-room flat to rent, Garden Street, 14"
+    ago: 134h
+    fields:
+      field_photos: {file: images/sadovaya14b.webp, alt: "Garden Street, 14: inside"}
+      field_deal: rent
+      field_kind: flat
+      field_price: 950
+      field_rooms: 1
+      field_area: 34.5
+      field_living: 21.4
+      field_kitchen: 6.0
+      field_floor: 3
+      field_storeys: 5
+      field_walls: brick
+      field_year: 1958
+      field_house: "Garden Street, 14"
+      field_district: "Old Town"
+      field_note: "Quiet, the windows on the yard"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37984, -2.33110", address: "Garden Street, 14, Riverford"}
+      field_body: |
+        <p>Quiet, the windows on the yard. The rent includes the house charges; the bills for light and water are by the meters.</p>
+        <p>For a year or longer, a deposit of one month. Viewings every day from ten to eight.</p>
+  - key: naber11c
+    type: listing
+    title: "3-room flat to rent, The Embankment, 11"
+    ago: 230h
+    fields:
+      field_photos: {file: images/naber11b.webp, alt: "The Embankment, 11: inside"}
+      field_deal: rent
+      field_kind: flat
+      field_price: 2400
+      field_rooms: 3
+      field_area: 88
+      field_living: 54.6
+      field_kitchen: 13.2
+      field_floor: 4
+      field_storeys: 6
+      field_walls: brick
+      field_year: 1936
+      field_house: "The Embankment, 11"
+      field_district: "Embankment"
+      field_note: "A view of the river, for a long let"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37540, -2.31750", address: "The Embankment, 11, Riverford"}
+      field_body: |
+        <p>A view of the river, for a long let. The rent includes the house charges; the bills for light and water are by the meters.</p>
+        <p>For a year or longer, a deposit of one month. Viewings every day from ten to eight.</p>
+  - key: vokzal40b
+    type: listing
+    title: "2-room flat to rent, Station Road, 40"
+    ago: 302h
+    fields:
+      field_photos: {file: images/vokzal40.webp, alt: "Station Road, 40: inside"}
+      field_deal: rent
+      field_kind: flat
+      field_price: 1050
+      field_rooms: 2
+      field_area: 44.6
+      field_living: 27.7
+      field_kitchen: 6.7
+      field_floor: 5
+      field_storeys: 5
+      field_walls: brick
+      field_year: 1964
+      field_house: "Station Road, 40"
+      field_district: "Station"
+      field_note: "Five minutes to the station"
+      field_phone: "+1 555 010 0170"
+      field_where: {at: "52.37132, -2.32770", address: "Station Road, 40, Riverford"}
+      field_body: |
+        <p>Five minutes to the station. The rent includes the house charges; the bills for light and water are by the meters.</p>
+        <p>For a year or longer, a deposit of one month. Viewings every day from ten to eight.</p>
+  - key: about
+    type: page
+    title: About us
+    ago: 400d
+    fields:
+      field_body: |
+        <p>Riverford Homes is six people and a small office on Bridge Street. We have sold and let flats in this town for twelve years.</p>
+        <p>We see every flat ourselves before it goes on the site: we measure the rooms, draw the plan, take the photos and put the house on the map. What you read here is what you will find at the door.</p>
+        <p>Selling? Call us or leave your number: we come the same week, tell you the price the town will pay and take it from there.</p>
+
+views:
+  # ---- The front page ----
+  # The street: the houses on sale, a slider of the price (views/street.html).
+  - name: street
+    label: The street (front page)
+    display_type: block
+    theme_template: street
+    page_size: 40
+    fields: &listing_fields
+      - {builtin: title, link_to: content}
+      - {storage: field_photos, label: Photo}
+      - {storage: field_price, label: Price}
+      - {storage: field_area, label: Area}
+      - {storage: field_house, label: House, tag_format: others}
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_deal, operator: eq, value: sale}
+    sorts:
+      - {storage: field_storeys, direction: asc}
+      - {storage: field_floor, direction: desc}
+  # The front page's list (and its RSS feed): the newest listings.
+  - name: new_week
+    label: New this week (front page)
+    display_type: block
+    theme_template: cards
+    header: <h2>New this week</h2>
+    page_size: 3
+    fields: *listing_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+    sorts:
+      - {builtin: created_at, direction: desc}
+  - name: reduced
+    label: Price reduced (front page)
+    display_type: block
+    theme_template: mini
+    page_size: 4
+    fields: *listing_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_old_price, operator: not_empty}
+    sorts:
+      - {builtin: created_at, direction: desc}
+  # Every listing with a pin: the districts' map.
+  - name: map_all
+    label: All listings on the map
+    display_type: block
+    page_size: 100
+    fields: *listing_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_where, operator: not_empty}
+    sorts:
+      - {builtin: created_at, direction: desc}
+
+  # ---- The list: filters in the head, the map beside it ----
+  - name: listings
+    label: Flats and houses
+    display_type: page
+    path: listings
+    theme_template: listings
+    pager: true
+    page_size: 10
+    total: true
+    fields: *listing_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+      - {storage: field_deal, operator: eq, exposed: deal, exposed_label: Buy or rent}
+      - {storage: field_kind, operator: in, exposed: kind, exposed_label: What, found_only: true}
+      - {storage: field_district, operator: eq, exposed: district, exposed_label: District, found_only: true}
+      - {storage: field_house, operator: eq, exposed: house, exposed_label: House, found_only: true}
+      - {storage: field_price, operator: lte, exposed: price, exposed_label: "Price up to, $"}
+      - {storage: field_area, operator: gte, exposed: area, exposed_label: "Area from, m²"}
+      - {storage: field_rooms, operator: gte, exposed: rooms, exposed_label: Rooms from}
+      - {storage: field_walls, operator: in, exposed: walls, exposed_label: Walls, found_only: true}
+    sorts:
+      - {builtin: created_at, direction: desc, exposed: new, exposed_label: Newest}
+      - {storage: field_price, direction: asc, exposed: cheap, exposed_label: Cheapest}
+      - {storage: field_area, direction: desc, exposed: large, exposed_label: Largest}
+      - {storage: field_floor, direction: desc, exposed: high, exposed_label: Highest}
+
+  # ---- A listing's page ----
+  # The other flats of its house, drawn at their storeys (views/house.html).
+  - name: house
+    label: More in this house
+    display_type: attachment
+    attach_types: [listing]
+    attach_title: More in this house
+    theme_template: house
+    page_size: 12
+    fields: *listing_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+      - {builtin: shares_terms_with_current, operator: eq, value: houses, contextual: true}
+    sorts:
+      - {storage: field_floor, direction: desc}
+  - name: similar
+    label: Similar
+    display_type: attachment
+    attach_types: [listing]
+    attach_title: Similar flats
+    theme_template: mini
+    page_size: 4
+    fields: *listing_fields
+    filters:
+      - {builtin: content_type, operator: eq, value: listing}
+      - {builtin: status, operator: eq, value: "1"}
+      - {builtin: similar_to_current_node, operator: eq, value: districts, contextual: true}
+    sorts:
+      - {builtin: created_at, direction: desc}
+  # A house's and a district's page: their listings as rows.
+  - name: term_listings
+    label: Listings of a house or a district
+    display_type: term
+    term_vocabularies: [houses, districts]
+    pager: true
+    page_size: 10
+    filters:
+      - {builtin: has_current_term, operator: eq, value: "", contextual: true}
+      - {builtin: status, operator: eq, value: "1"}
+    sorts:
+      - {builtin: created_at, direction: desc}
+
+# A block's weight orders it in its region (0 - its place in this list,
+# times ten); visibility, pages - where it shows (none - everywhere).
+blocks:
+  - region: header_actions
+    weight: 10
+    title: Phone
+    body: <p><a href="tel:+15550100170">+1 555 010 0170</a></p>
+  # The front page.
+  - {region: hero, visibility: homepage, weight: 1, view: street, title: The street}
+  - {region: bands, visibility: homepage, weight: 10, view: reduced, title: Price reduced, show_title: true}
+  - region: duo
+    visibility: homepage
+    weight: -10
+    title: Choose a district
+    show_title: true
+    body: |
+      <p>Five parts of the town, each with its own pace. Pick one - and see what is on sale there.</p>
+      <ul>
+        <li><a href="/districts/old-town">Old Town</a></li>
+        <li><a href="/districts/embankment">Embankment</a></li>
+        <li><a href="/districts/station">Station</a></li>
+        <li><a href="/districts/new-gardens">New Gardens</a></li>
+        <li><a href="/districts/pinewood">Pinewood</a></li>
+      </ul>
+  - region: duo
+    visibility: homepage
+    weight: 20
+    plugin: view_map
+    title: The map
+    config: {target: "view:map_all", location: "field:field_where", label: "field:field_price", height: "560"}
+  # The list's map, beside it.
+  - region: sidebar
+    pages: [/listings]
+    weight: 1
+    plugin: view_map
+    title: On the map
+    config: {target: "view:listings", location: "field:field_where", label: "field:field_price", height: "740"}
+  # The call to action: a text and the form (modules.forms.block).
+  - region: cta
+    visibility: homepage
+    weight: 1
+    title: Selling a flat?
+    show_title: true
+    body: <p>We come, measure it and take the photos ourselves. The listing goes up in two days, with a plan and a pin on the map.</p>
+  - region: cta
+    types: [listing]
+    weight: 1
+    title: See the flat
+    show_title: true
+    body: <p>Leave your number. We call back within an hour and agree on a time that suits you.</p>
+  # The footer.
+  - region: footer
+    weight: -10
+    title: About the agency
+    body: <p>An estate agency in Riverford. We see, measure and photograph every flat ourselves.</p>
+  - region: footer
+    weight: -1
+    title: Office
+    show_title: true
+    body: <p>12 Bridge Street<br>Every day, 10:00 to 20:00<br><a href="mailto:homes@example.com">homes@example.com</a></p>
+
+menus:
+  - name: main
+    links:
+      - {title: Buy, url: "/listings?deal=sale"}
+      - {title: Rent, url: "/listings?deal=rent"}
+      - {title: Sell, url: "/#a-cta"}
+      - {title: About us, node: about}
+  - name: footer
+    label: Flats and houses
+    region: footer
+    links:
+      - {title: Buy, url: "/listings?deal=sale"}
+      - {title: Rent, url: "/listings?deal=rent"}
+      - {title: About us, node: about}
+
+modules:
+  forms:
+    title: Call me back
+    confirmation: Thank you! We will call you back within an hour, every day from 10:00 to 20:00.
+    submit: Call me back
+    elements:
+      - {name: name, type: text, label: Your name, required: true}
+      - {name: phone, type: text, label: Phone, required: true}
+      - {name: about, type: select, label: "I'd like to", options: [Buy, Rent, Sell]}
+      - {name: when, type: text, label: When it suits you}
+      - {name: consent, type: consent, label: I agree to the processing of my personal data}
+    submissions:
+      - {author: buyer_nina, values: {name: Nina, phone: "+1 555 010 0181", about: Buy, when: Saturday morning, consent: "1"}}
+      - {author: seller_omar, values: {name: Omar, phone: "+1 555 010 0182", about: Sell, when: After six, consent: "1"}}
+    block: {region: cta, weight: 10, pages: ["<front>", "/listings/*"]}

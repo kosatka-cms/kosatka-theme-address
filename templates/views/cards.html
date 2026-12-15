@@ -1,0 +1,14 @@
+{{/* view_cards - a View's list as cards (the display's Theme template:
+     cards): the photo with the plate of the house on it, the price and
+     the size in a row, where it is and its line under them; the first
+     card is large, the next ones beside it (a_item). */}}
+{{define "view_cards"}}
+{{if .items}}
+<div class="a-cards{{if gt (len .items) 1}} a-cards-lead{{end}}">
+    {{range $it := .items}}{{template "a_item" (dict "It" $it "Shape" "card")}}{{end}}
+</div>
+{{if .showPagination}}{{template "pagination.html" .}}{{end}}
+{{else}}
+<p class="a-empty">{{t "No listings yet."}}</p>
+{{end}}
+{{end}}

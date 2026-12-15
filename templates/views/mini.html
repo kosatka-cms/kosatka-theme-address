@@ -1,0 +1,11 @@
+{{/* view_mini - a View's list as small cards in a row (the display's
+     Theme template: mini): the photo, the plate, the price (a lowered
+     one with the old price struck out), the size, where it is (a_item). */}}
+{{define "view_mini"}}
+{{if .items}}
+<div class="a-minis">
+    {{range $it := .items}}{{template "a_item" (dict "It" $it "Shape" "mini")}}{{end}}
+</div>
+{{if .showPagination}}{{template "pagination.html" .}}{{end}}
+{{end}}
+{{end}}

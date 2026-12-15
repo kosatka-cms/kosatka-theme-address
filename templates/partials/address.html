@@ -1,0 +1,108 @@
+{{/* The address theme's shared parts. A listing's figures are read from
+     the fields the theme's settings name (theme.yaml: price_field,
+     area_field...), so any content type and field names work. */}}
+
+{{/* a_marker - the map marker of the brand (its class). */}}
+{{define "a_marker"}}<svg class="{{.}}" aria-hidden="true" viewBox="0 0 20 26" width="20" height="26"><path d="M10 25C7 18 1 14.5 1 9.5a9 9 0 0 1 18 0C19 14.5 13 18 10 25z" fill="#ffc83d"/><circle cx="10" cy="9.5" r="3.4" fill="#0c2c35"/></svg>{{end}}
+
+{{/* a_house_url - where a house term leads: the list of listings
+     filtered by it (the settings listings_path and house_param), without
+     the parameter - the term's page, without one - nothing. */}}
+{{define "a_house_url"}}{{with .}}{{$param := themeSetting "house_param"}}{{$list := themeSetting "listings_path"}}
+{{- if and $param $list}}{{localURL $list}}?{{$param}}={{.ID}}{{else if .HasPublicPage}}{{localURL (print "/" .Slug)}}{{end}}{{end}}{{end}}
+
+{{/* a_plate - an enamel address plate of a house term (dict "Term"
+     "Link" "Size"): its name; address.js splits it at its last comma, the
+     street on the left, the number in its own cell. Link - to the house's
+     listings (a_house_url). */}}
+{{define "a_plate"}}{{with .Term}}{{$url := ""}}{{if $.Link}}{{$url = print (renderBlock "a_house_url" .)}}{{end}}
+{{- if $url}}<a class="a-plate{{with $.Size}} a-plate-{{.}}{{end}}" href="{{$url}}">{{else}}<span class="a-plate{{with $.Size}} a-plate-{{.}}{{end}}">{{end}}<span class="a-plate-name">{{termName .}}</span>{{if $url}}</a>{{else}}</span>{{end}}{{end}}{{end}}
+
+{{/* a_money - a number (Value) as its field (Field) shows it: with the
+     field's prefix and suffix, its decimals; without the field - a whole
+     number. */}}
+{{define "a_money"}}{{if .Field}}{{(fieldNumber .Field .Value).Formatted}}{{else}}{{formatNumber .Value 0}}{{end}}{{end}}
+
+{{/* a_per_metre - the price per square metre (dict "Price" "Area"
+     "Field"): "$5,250 per m²". */}}
+{{define "a_per_metre"}}{{if and .Price .Area}}{{$v := formatNumber (div .Price .Area) 0}}{{if .Field}}{{$v = print .Field.NumberPrefix $v .Field.NumberSuffix}}{{end}}{{t "@price per m²" "@price" $v}}{{end}}{{end}}
+
+{{/* (A translated string assigned to a variable is in parentheses: the
+     theme check finds it so.) */}}
+
+{{/* a_size - "3 rooms, 82.6 m²", "Studio, 31.6 m²", "House, 4 rooms,
+     96 m²" (dict "Kind" - the chosen option of the kind list, "Rooms",
+     "Area"): a kind other than the list's first one is named; the rooms
+     but for a one-room one of those. */}}
+{{define "a_size"}}{{$parts := ""}}
+{{- if and .Kind (ne .Kind.Index 1)}}{{$parts = .Kind.Label}}{{end}}
+{{- if and .Rooms (or (not .Kind) (eq .Kind.Index 1) (gt .Rooms 1.0))}}{{$r := (plural .Rooms "@count room" "@count rooms")}}{{if $parts}}{{$parts = print $parts ", " $r}}{{else}}{{$parts = print $r}}{{end}}{{end}}
+{{- if .Area}}{{$a := (t "@area m²" "@area" (formatNumber .Area -1))}}{{if $parts}}{{$parts = print $parts ", " $a}}{{else}}{{$parts = $a}}{{end}}{{end}}
+{{- $parts}}{{end}}
+
+{{/* a_where - "Floor 4 of 5, brick, built 1958", for a house "2 storeys,
+     wood, built 1987" (dict "Floor" "Storeys" "Walls" - the chosen
+     option, "Year"). */}}
+{{define "a_where"}}{{$parts := ""}}
+{{- if and .Floor .Storeys}}{{$parts = (t "Floor @floor of @storeys" "@floor" (formatNumber .Floor 0) "@storeys" (formatNumber .Storeys 0))}}
+{{- else if .Floor}}{{$parts = (t "Floor @floor" "@floor" (formatNumber .Floor 0))}}
+{{- else if .Storeys}}{{$parts = print (plural .Storeys "@count storey" "@count storeys")}}{{end}}
+{{- if .Walls}}{{if $parts}}{{$parts = print $parts ", " .Walls.Label}}{{else}}{{$parts = .Walls.Label}}{{end}}{{end}}
+{{- if .Year}}{{$y := (t "built @year" "@year" (formatNumber .Year 0))}}{{if $parts}}{{$parts = print $parts ", " $y}}{{else}}{{$parts = $y}}{{end}}{{end}}
+{{- $parts}}{{end}}
+
+{{/* a_item - a listing of a View's theme template or of a term's page
+     (dict "It" - the entity.TeaserItem, "Shape"):
+       row  - a list's row: the photo, the price and its price per square
+              metre, the size, the plate, where it is and its line, the
+              other flats in its house; the house drawn small;
+       card - a card: the photo with the plate on it, the price and the
+              size in a row, where it is and its line under them;
+       mini - a small card: the photo, the plate, the price (the old one
+              struck out), the size, where it is;
+       flat - a flat of the same house: a small photo, its storey, its
+              size and line, its price.
+     The whole photo is the link to the listing. Without photos the house
+     is drawn instead. */}}
+{{define "a_item"}}
+{{$it := .It}}{{$shape := .Shape}}
+{{$pf := themeSetting "price_field"}}{{$pdef := false}}
+{{with index $it.Defs $pf}}{{if .ID}}{{$pdef = .}}{{end}}{{end}}
+{{$price := index $it.Fields $pf}}{{$old := index $it.Fields (themeSetting "old_price_field")}}
+{{$rent := false}}{{range index $it.Lists (themeSetting "deal_field")}}{{if eq .Value (themeSetting "rent_value")}}{{$rent = true}}{{end}}{{end}}
+{{$kind := false}}{{range index $it.Lists (themeSetting "kind_field")}}{{if not $kind}}{{$kind = .}}{{end}}{{end}}
+{{$walls := false}}{{range index $it.Lists (themeSetting "walls_field")}}{{if not $walls}}{{$walls = .}}{{end}}{{end}}
+{{$house := false}}{{range index $it.Terms (themeSetting "house_field")}}{{if not $house}}{{$house = .}}{{end}}{{end}}
+{{$rooms := index $it.Fields (themeSetting "rooms_field")}}{{$area := index $it.Fields (themeSetting "area_field")}}
+{{$floor := index $it.Fields (themeSetting "floor_field")}}{{$storeys := index $it.Fields (themeSetting "storeys_field")}}
+{{$year := index $it.Fields (themeSetting "year_field")}}{{$note := index $it.Fields (themeSetting "note_field")}}
+{{$size := renderBlock "a_size" (dict "Kind" $kind "Rooms" $rooms "Area" $area)}}
+{{$where := renderBlock "a_where" (dict "Floor" $floor "Storeys" $storeys "Walls" $walls "Year" $year)}}
+{{$key := $it.Node.Title}}{{if $house}}{{$key = termName $house}}{{end}}
+{{$drawing := dict "key" $key "storeys" $storeys "walls" (and $walls $walls.Value) "year" $year "floor" $floor}}
+{{$others := 0}}{{if $house}}{{$others = index $it.TermOthers $house.ID}}{{end}}
+{{$pic := $it.MainImage}}
+<article class="a-item a-item-{{$shape}}{{if $rent}} a-item-rent{{end}}{{if and $old $price}} a-item-lower{{end}}"{{with $price}} data-price="{{printf "%.2f" .}}"{{end}}>
+    <a class="a-item-photo" href="{{$it.Node.URL}}" tabindex="-1" aria-hidden="true">
+        {{if $pic.URI}}{{img (styledPicture $pic $it.ImageStyle) ""}}{{else}}<span class="a-drawn" data-house="{{json $drawing}}" data-shape="wide"></span>{{end}}
+        {{if eq $shape "card"}}{{template "a_plate" (dict "Term" $house "Size" "on")}}{{end}}
+    </a>
+    <div class="a-item-text">
+        {{if eq $shape "flat"}}
+        <h3 class="a-item-title"><a href="{{$it.Node.URL}}">{{if $floor}}{{t "Floor @floor" "@floor" (formatNumber $floor 0)}}{{else}}{{$it.Node.Title}}{{end}}</a></h3>
+        <p class="a-item-size">{{$size}}{{with $note}}. {{.}}{{end}}</p>
+        {{else}}
+        <div class="a-item-head">
+            <p class="a-price">{{if $price}}<a href="{{$it.Node.URL}}">{{template "a_money" (dict "Value" $price "Field" $pdef)}}</a>{{if $rent}} <span class="a-price-month">{{t "a month"}}</span>{{end}}{{if and $old (ne $shape "row")}} <s class="a-price-old">{{template "a_money" (dict "Value" $old "Field" $pdef)}}</s>{{end}}{{else}}<a href="{{$it.Node.URL}}">{{$it.Node.Title}}</a>{{end}}</p>
+            {{if eq $shape "row"}}{{if and $price (not $rent)}}<p class="a-per-metre">{{template "a_per_metre" (dict "Price" $price "Area" $area "Field" $pdef)}}</p>{{end}}{{if $old}}<p class="a-price-was">{{t "was @price" "@price" (print (renderBlock "a_money" (dict "Value" $old "Field" $pdef)))}}</p>{{end}}{{end}}
+            {{with $size}}<p class="a-item-size">{{.}}</p>{{end}}
+        </div>
+        {{if ne $shape "card"}}{{template "a_plate" (dict "Term" $house "Link" (eq $shape "row"))}}{{end}}
+        {{if or $where $note}}<p class="a-item-where">{{$where}}{{if and $where $note}}. {{end}}{{$note}}</p>{{end}}
+        {{if and (eq $shape "row") $others}}<p class="a-item-others"><a href="{{renderBlock "a_house_url" $house}}">{{plural $others "@count more flat in this house" "@count more flats in this house"}}</a></p>{{end}}
+        {{end}}
+    </div>
+    {{if eq $shape "row"}}<a class="a-item-house" href="{{$it.Node.URL}}" tabindex="-1" aria-hidden="true"><span class="a-drawn" data-house="{{json $drawing}}" data-shape="small"></span></a>{{end}}
+    {{if eq $shape "flat"}}<p class="a-item-price">{{if $price}}<b>{{template "a_money" (dict "Value" $price "Field" $pdef)}}</b>{{if not $rent}}<span>{{template "a_per_metre" (dict "Price" $price "Area" $area "Field" $pdef)}}</span>{{else}}<span>{{t "a month"}}</span>{{end}}{{end}}</p>{{end}}
+</article>
+{{end}}

@@ -1,0 +1,107 @@
+{{/* a_page_head - the head of a page (layout.html), dark under the
+     header:
+       - the front page: its title (the site's slogan, else its name) over
+         the hero region (the street, views/street.html) at dusk;
+       - a listing (a content item of the type the listing_type setting
+         names): the breadcrumb, its gallery (its first picture field: a
+         large picture with its caption and arrows, the others in a row
+         under it) and beside it the plate of its house, its size, where it
+         is, its price, the price per square metre, the buttons (to the
+         form in the call to action, the phone) and a link to the other
+         flats in its house (address.js shows it when the page has them);
+         a listing without pictures shows its house; on a phone its price
+         and a button to call (or to the form) stay at the bottom;
+       - any other page: the breadcrumb and the title; a View's filters
+         are moved under it by address.js. */}}
+{{define "a_page_head"}}
+{{$hero := and (not .servicePage) (regionHasBlocks "hero" .)}}
+{{if .isHomepage}}
+<div class="a-head a-head-front">
+    <div class="a-wrap">
+        <h1 class="a-title a-title-front">{{if .siteSlogan}}{{.siteSlogan}}{{else}}{{.siteName}}{{end}}</h1>
+    </div>
+    {{if $hero}}<div class="a-hero">{{template "region_blocks" (dict "Region" (region "hero") "Ctx" .)}}</div>{{end}}
+</div>
+{{else if and .item .displaySections (eq (print .item.Node.Type) (themeSetting "listing_type"))}}
+{{template "a_listing_head" .}}
+{{else}}
+<div class="a-head a-head-plain">
+    <div class="a-wrap">
+        {{template "breadcrumb" .}}
+        {{if .item}}
+        <div class="a-node-title">{{renderOptional "node" "header" .}}</div>
+        {{else}}<div class="a-page-title">{{template "title" .}}</div>{{end}}
+        <div class="a-head-filters"></div>
+    </div>
+</div>
+{{if $hero}}<div class="a-head a-head-hero"><div class="a-hero">{{template "region_blocks" (dict "Region" (region "hero") "Ctx" .)}}</div></div>{{end}}
+{{end}}
+{{end}}
+
+{{/* a_listing_head - a listing's head (a_page_head). */}}
+{{define "a_listing_head"}}
+{{$ctx := .}}{{$hero := and (not .servicePage) (regionHasBlocks "hero" .)}}{{$v := .fieldValues}}
+{{$pf := themeSetting "price_field"}}{{$pdef := false}}
+{{$kind := false}}{{$walls := false}}{{$rent := false}}{{$gallery := false}}{{$phone := ""}}
+{{range .item.Fields}}
+{{if eq .MachineName $pf}}{{$pdef = .}}{{end}}
+{{if eq .MachineName (themeSetting "kind_field")}}{{range .ListItems (index $v .MachineName)}}{{if not $kind}}{{$kind = .}}{{end}}{{end}}{{end}}
+{{if eq .MachineName (themeSetting "walls_field")}}{{range .ListItems (index $v .MachineName)}}{{if not $walls}}{{$walls = .}}{{end}}{{end}}{{end}}
+{{if eq .MachineName (themeSetting "deal_field")}}{{range .ListItems (index $v .MachineName)}}{{if eq .Value (themeSetting "rent_value")}}{{$rent = true}}{{end}}{{end}}{{end}}
+{{if eq .MachineName (themeSetting "phone_field")}}{{with index $v .MachineName}}{{$phone = print .}}{{end}}{{end}}
+{{if and (not $gallery) (eq (print .FieldType) "image")}}{{$gallery = .}}{{end}}
+{{end}}
+{{$house := false}}{{range index .fieldTerms (themeSetting "house_field")}}{{if not $house}}{{$house = .}}{{end}}{{end}}
+{{$price := index $v $pf}}{{$old := index $v (themeSetting "old_price_field")}}{{$area := index $v (themeSetting "area_field")}}
+{{$floor := index $v (themeSetting "floor_field")}}{{$storeys := index $v (themeSetting "storeys_field")}}{{$year := index $v (themeSetting "year_field")}}
+{{$size := renderBlock "a_size" (dict "Kind" $kind "Rooms" (index $v (themeSetting "rooms_field")) "Area" $area)}}
+{{$pictures := false}}{{if $gallery}}{{$pictures = index .imageFieldItems $gallery.ID}}{{end}}
+<div class="a-head a-head-listing">
+    <div class="a-wrap">
+        {{template "breadcrumb" .}}
+        {{template "node_actions" .}}
+        <div class="a-listing-head">
+            <div class="a-gallery"{{if gt (len $pictures) 1}} data-gallery data-previous="{{t "Previous picture"}}" data-next="{{t "Next picture"}}"{{end}} data-lightbox>
+                {{if $pictures}}
+                <div class="a-gallery-frame">
+                    {{range $i, $p := $pictures}}
+                    <figure class="a-gallery-picture"{{if $i}} hidden{{end}}>
+                        <a href="{{.Lightbox.Src}}" class="content-image-link" data-pswp-width="{{.Lightbox.Width}}" data-pswp-height="{{.Lightbox.Height}}"{{with photoSwipeCaption .Alt ""}} data-pswp-caption-html="{{.}}"{{end}}>{{if $i}}{{img .Picture (or .Alt $ctx.item.Node.Title)}}{{else}}{{img .Picture (or .Alt $ctx.item.Node.Title) "loading" "eager" "fetchpriority" "high"}}{{end}}</a>
+                        {{if gt (len $pictures) 1}}<figcaption>{{with .Alt}}{{.}}, {{end}}{{t "@n of @count" "@n" (add $i 1) "@count" (len $pictures)}}</figcaption>{{else}}{{with .Alt}}<figcaption>{{.}}</figcaption>{{end}}{{end}}
+                    </figure>
+                    {{end}}
+                </div>
+                {{if gt (len $pictures) 1}}
+                <div class="a-gallery-thumbs">
+                    {{range $i, $p := $pictures}}<button type="button" class="a-gallery-thumb"{{if not $i}} aria-current="true"{{end}} aria-label="{{t "Picture @n" "@n" (add $i 1)}}">{{img .Picture ""}}</button>{{end}}
+                </div>
+                {{end}}
+                {{else}}
+                <div class="a-gallery-frame a-gallery-drawn"><span class="a-drawn" data-shape="wide" data-house="{{json (dict "key" (or (and $house (termName $house)) .item.Node.Title) "storeys" $storeys "walls" (and $walls $walls.Value) "year" $year "floor" $floor)}}"></span></div>
+                {{end}}
+            </div>
+            <div class="a-listing-panel"{{with $floor}} data-this-flat="{{printf "%.0f" .}}"{{end}}>
+                {{template "a_plate" (dict "Term" $house "Link" true "Size" "big")}}
+                <h1 class="a-listing-title">{{if $size}}{{$size}}{{else}}{{.item.Node.Title}}{{end}}</h1>
+                {{with renderBlock "a_where" (dict "Floor" $floor "Storeys" $storeys "Walls" $walls "Year" $year)}}<p class="a-listing-where">{{.}}</p>{{end}}
+                {{if $price}}
+                <p class="a-listing-price">{{template "a_money" (dict "Value" $price "Field" $pdef)}}{{if $rent}} <span class="a-price-month">{{t "a month"}}</span>{{end}}{{with $old}} <s class="a-price-old">{{template "a_money" (dict "Value" . "Field" $pdef)}}</s>{{end}}</p>
+                {{if not $rent}}{{with renderBlock "a_per_metre" (dict "Price" $price "Area" $area "Field" $pdef)}}<p class="a-listing-per-metre">{{.}}</p>{{end}}{{end}}
+                {{end}}
+                <div class="a-listing-actions">
+                    {{if regionHasBlocks "cta" .}}<a class="a-button a-button-yellow" href="#a-cta">{{t "Arrange a viewing"}}</a>{{end}}
+                    {{with $phone}}<a class="a-button a-button-line" href="tel:{{.}}">{{.}}</a>{{end}}
+                </div>
+                <p class="a-listing-others" hidden><a href="#a-house" data-others-label="{{t "Other flats in this house: @count"}}"></a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{{if and $price (or $phone (regionHasBlocks "cta" .))}}
+<div class="a-listing-bar">
+    <b>{{template "a_money" (dict "Value" $price "Field" $pdef)}}</b>
+    {{if $phone}}<a class="a-button" href="tel:{{$phone}}">{{t "Call"}}</a>{{else}}<a class="a-button" href="#a-cta">{{t "Arrange a viewing"}}</a>{{end}}
+</div>
+{{end}}
+{{if $hero}}<div class="a-head a-head-hero"><div class="a-hero">{{template "region_blocks" (dict "Region" (region "hero") "Ctx" .)}}</div></div>{{end}}
+{{end}}
