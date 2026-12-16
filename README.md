@@ -38,8 +38,6 @@ The [demo site](#a-demo-site); a picture opens the whole page.
 
 ## Install
 
-Kosatka 0.2.6 or newer:
-
 ```bash
 app theme add https://github.com/kosatka-cms/kosatka-theme-address
 ```
@@ -163,7 +161,14 @@ foot of the screen.
 
 Then its text beside a table of its short fields, its other pictures (a
 plan) and its map, each under its label, and the attached Views: the
-other flats of the house drawn at their storeys, similar listings.
+other flats of the house drawn at their storeys, similar listings (the
+demo's: the same deal and kind - flats to rent under a flat to rent).
+
+## A house's and a district's page
+
+The title, and beside it the subscriptions module's *Follow* button, when
+the site has the module on: a visitor who follows a house hears of its
+new listings. Then the term's description and its listings as rows.
 
 ## Fonts
 

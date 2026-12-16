@@ -36,6 +36,26 @@
     --bs-secondary-color: var(--a-muted);
     --bs-emphasis-color: var(--a-ink);
     --bs-heading-color: var(--a-ink);
+    --bs-primary: var(--a-ena);
+    --bs-primary-rgb: 27, 75, 150;
+    --bs-primary-text-emphasis: var(--a-ena);
+    --bs-primary-bg-subtle: #dde6f2;
+    --bs-primary-border-subtle: #a4b8d8;
+
+    /* The engine's own parts (the pager, a profile, the content form,
+       "Back to top"): the plates' blue, square and flat as the rest; a
+       profile's head as the page's. */
+    --kosatka-accent: var(--a-ena);
+    --kosatka-accent-hover: var(--a-ink);
+    --kosatka-accent-strong: var(--a-ena);
+    --kosatka-radius: 0;
+    --kosatka-shadow: none;
+    --kosatka-tint: rgba(27, 75, 150, .08);
+    --kosatka-tint-strong: rgba(27, 75, 150, .16);
+    --kosatka-line: var(--a-line);
+    --kosatka-link: var(--a-ink);
+    --kosatka-highlight: var(--a-lit);
+    --kosatka-profile-header-bg: var(--a-wall);
 
     /* The maps module's maps: square, the price tags as the street's. */
     --maps-radius: 0;
@@ -47,10 +67,24 @@
     --maps-cluster-color: #ffffff;
 }
 
+/* The page at least the window's height, <main> taking what is left:
+   the footer at the window's foot on a short page. */
 body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
     background: var(--a-day);
     color: var(--a-ink);
     font: 400 1.125rem/1.5 var(--a-font);
+}
+
+.a-main {
+    flex: 1 0 auto;
+}
+
+/* A part of a line kept whole (a_size, a_where: "4 rooms", "96 m²"). */
+.a-nw {
+    white-space: nowrap;
 }
 
 a {
@@ -77,7 +111,7 @@ textarea {
 }
 
 s {
-    color: #5b777d;
+    color: #4e6b71;
     text-decoration-thickness: 1.5px;
 }
 
@@ -124,6 +158,8 @@ h4 {
 .a-head :focus-visible,
 .a-duo :focus-visible,
 .a-footer :focus-visible,
+.a-listing-bar :focus-visible,
+.a-switch :focus-visible,
 .view-attachment:has(.a-house-view) :focus-visible {
     outline-color: var(--a-lit);
 }
@@ -145,7 +181,7 @@ h4 {
 .a-button,
 .a-main .btn-primary,
 .a-main .btn-success,
-.a-main button[type="submit"]:not([class*="a-"]):not(.btn-link):not(.action-link) {
+.a-main button[type="submit"]:not([class*="a-"]):not(.btn-link):not(.btn-outline-secondary):not(.action-link) {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -166,7 +202,7 @@ h4 {
 .a-button:hover,
 .a-main .btn-primary:hover,
 .a-main .btn-success:hover,
-.a-main button[type="submit"]:not([class*="a-"]):not(.btn-link):not(.action-link):hover {
+.a-main button[type="submit"]:not([class*="a-"]):not(.btn-link):not(.btn-outline-secondary):not(.action-link):hover {
     background: var(--a-lit-hover);
     color: var(--a-ink);
 }
@@ -534,6 +570,88 @@ body:has(.a-head-front) .a-header {
     text-wrap: balance;
 }
 
+/* Following a house or a district (address.js moves the subscriptions
+   module's button beside the title): a yellow outline on the dark head,
+   filled when followed; a bell before the words. */
+.a-page-title-follow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 20px 40px;
+}
+
+.a-page-title .subscriptions-follow {
+    margin: 0 0 4px;
+    font: 500 1.125rem/1.2 var(--a-font);
+    letter-spacing: normal;
+}
+
+.a-page-title .subscriptions-follow-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+}
+
+.a-page-title .subscriptions-follow-login,
+.a-page-title .subscriptions-follow-on,
+.a-page-title .subscriptions-follow-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 20px;
+    border: 2px solid var(--a-lit);
+    border-radius: 0;
+    background: transparent;
+    color: #ffffff;
+    font: inherit;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.a-page-title .subscriptions-follow-login::before {
+    content: "";
+    width: 16px;
+    height: 16px;
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9'/%3E%3Cpath d='M13.7 21a2 2 0 0 1-3.4 0'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9'/%3E%3Cpath d='M13.7 21a2 2 0 0 1-3.4 0'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.a-page-title .subscriptions-follow-login:hover,
+.a-page-title .subscriptions-follow-on:hover,
+.a-page-title .subscriptions-follow-state {
+    background: var(--a-lit);
+    color: var(--a-ink);
+}
+
+.a-page-title .subscriptions-follow-state {
+    cursor: default;
+}
+
+.a-page-title .subscriptions-follow-off {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--a-pale);
+    font: inherit;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    cursor: pointer;
+}
+
+.a-page-title .subscriptions-follow-off:hover {
+    color: #ffffff;
+}
+
+.a-page-title .subscriptions-follow a:focus-visible,
+.a-page-title .subscriptions-follow button:focus-visible {
+    outline: 3px solid var(--a-lit);
+    outline-offset: 3px;
+}
+
 .a-head-front .a-wrap {
     position: relative;
     z-index: 2;
@@ -560,6 +678,16 @@ body:has(.a-head-front) .a-header {
     background: none;
     color: var(--a-pale);
     text-decoration: underline;
+}
+
+/* A button (Make a copy, Unpublish) a box of its own in its form: on
+   the links' line, not on the form's taller one 2px lower. */
+.a-head .node-actions form .action-link {
+    display: flex;
+}
+
+.a-head .node-actions .action-link:hover {
+    color: #ffffff;
 }
 
 .a-node-title .submitted,
@@ -660,6 +788,9 @@ body:has(.a-head-front) .a-header {
     box-sizing: border-box;
     min-width: 52px;
     min-height: 52px;
+    /* No label's margin under it: the group would stand higher than the
+       fields beside it. */
+    margin: 0;
     padding: 0 16px;
     background: #ffffff;
     color: var(--a-ink);
@@ -882,7 +1013,7 @@ body:has(.a-head-front) .a-header {
 .a-cta .block > h2,
 .view-attachment > h2,
 .a-listing .dynamic-field-formatted > h3,
-.a-listing .dynamic-field-blocks > h3 {
+.a-listing .dynamic-field-components > h3 {
     margin: 0 0 40px;
     font: 500 clamp(34px, 4.4vw, 64px)/1.04 var(--a-font);
     letter-spacing: -.05em;
@@ -1182,7 +1313,15 @@ a.a-plate:hover {
     line-height: 1.42;
 }
 
-/* A row (view_listings): the photo, the text, the house. */
+/* A row (view_listings): the photo, the text, the house. The rows go by
+   the width the list has, not the window's: beside a list's map (a
+   window of 1000-1300px) the photo and the house get smaller, a list as
+   narrow as a phone's puts the photo over the text. The rows' box is
+   the measure: a View's list (.a-rows) or a term page's. */
+:has(> .a-item-row) {
+    container-type: inline-size;
+}
+
 .a-rows {
     border-bottom: 1px solid var(--a-line);
 }
@@ -1227,6 +1366,40 @@ a.a-plate:hover {
 
 .a-item-row:has(.a-item-photo .a-drawn) .a-item-text {
     grid-column: span 2;
+}
+
+@container (max-width: 700px) {
+    .a-item-row {
+        grid-template-columns: minmax(0, 200px) minmax(0, 1fr) 96px;
+        gap: 14px 18px;
+    }
+
+    .a-item-house .a-drawn {
+        width: 96px;
+    }
+}
+
+@container (max-width: 520px) {
+    .a-item-row {
+        grid-template-columns: minmax(0, 1fr) 104px;
+        gap: 14px 16px;
+    }
+
+    .a-item-row > .a-item-photo {
+        grid-column: 1 / -1;
+    }
+
+    .a-item-row > .a-item-house {
+        align-self: end;
+    }
+
+    .a-item-house .a-drawn {
+        width: 104px;
+    }
+
+    .a-item-row:has(.a-item-photo .a-drawn) .a-item-text {
+        grid-column: 1 / -1;
+    }
 }
 
 /* Cards (view_cards): the first one large, the next beside it. */
@@ -1935,7 +2108,7 @@ article.a-node.a-listing {
 }
 
 .a-listing .dynamic-field-formatted,
-.a-listing .dynamic-field-blocks {
+.a-listing .dynamic-field-components {
     margin: 0;
 }
 
@@ -2121,6 +2294,8 @@ article.a-node.a-listing {
     min-width: 52px;
     min-height: 52px;
     padding: 0 16px;
+    border: 0;
+    border-radius: 0;
     background: #ffffff;
     color: var(--a-ink);
     font-weight: 500;
@@ -2139,6 +2314,33 @@ article.a-node.a-listing {
 
 .a-main .pager-ellipsis {
     background: none;
+}
+
+/* ---- The engine's cards (log in, a profile) and "Back to top" ---- */
+
+.a-main :is(.auth-card, .auth-card .form-control, .auth-card .btn, .user-profile-page, .profile-header, .profile-card, .profile-comment-item, .two-factor-card, .empty-state, .field-images, .field-image-row, .field-image-thumb, .field-image-btn),
+.back-to-top {
+    border-radius: 0;
+}
+
+.a-main .auth-card {
+    border: 1px solid var(--a-line);
+    box-shadow: none;
+}
+
+/* A profile's name white on its dark head. */
+.a-main .profile-header {
+    --bs-heading-color: #ffffff;
+}
+
+.back-to-top {
+    background: var(--a-lit);
+    color: var(--a-ink);
+}
+
+.back-to-top:hover {
+    background: var(--a-lit-hover);
+    color: var(--a-ink);
 }
 
 /* ---- The footer ---- */
@@ -2454,33 +2656,16 @@ article.a-node.a-listing {
         padding-bottom: 70px;
     }
 
+    body:has(.a-listing-bar) .back-to-top {
+        bottom: calc(70px + 24px);
+    }
+
     .a-footer-columns {
         grid-template-columns: minmax(0, 1fr);
     }
 }
 
 @media (max-width: 38.75rem) {
-    .a-item-row {
-        grid-template-columns: minmax(0, 1fr) 104px;
-        gap: 14px 16px;
-    }
-
-    .a-item-row > .a-item-photo {
-        grid-column: 1 / -1;
-    }
-
-    .a-item-row > .a-item-house {
-        align-self: end;
-    }
-
-    .a-item-house .a-drawn {
-        width: 104px;
-    }
-
-    .a-item-row:has(.a-item-photo .a-drawn) .a-item-text {
-        grid-column: 1 / -1;
-    }
-
     .a-item-flat {
         grid-template-columns: 112px minmax(0, 1fr);
     }

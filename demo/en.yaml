@@ -90,7 +90,7 @@ field_storages:
       - {value: panel, label: panel}
       - {value: monolith, label: monolith}
       - {value: wood, label: wood}
-  - {name: field_year, type: number, config: {number_kind: integer}}
+  - {name: field_year, type: number, config: {number_kind: integer, ungrouped: true}}
   - {name: field_house, type: taxonomy, vocabulary: houses}
   - {name: field_district, type: taxonomy, vocabulary: districts}
   - {name: field_note, type: text}
@@ -1006,14 +1006,15 @@ views:
     label: Similar
     display_type: attachment
     attach_types: [listing]
-    attach_title: Similar flats
+    attach_title: Similar homes
     theme_template: mini
     page_size: 4
     fields: *listing_fields
     filters:
       - {builtin: content_type, operator: eq, value: listing}
       - {builtin: status, operator: eq, value: "1"}
-      - {builtin: similar_to_current_node, operator: eq, value: districts, contextual: true}
+      - {storage: field_deal, operator: same_as_current, contextual: true}
+      - {storage: field_kind, operator: same_as_current, contextual: true}
     sorts:
       - {builtin: created_at, direction: desc}
   # A house's and a district's page: their listings as rows.
@@ -1076,7 +1077,7 @@ blocks:
   - region: cta
     types: [listing]
     weight: 1
-    title: See the flat
+    title: Come and see it
     show_title: true
     body: <p>Leave your number. We call back within an hour and agree on a time that suits you.</p>
   # The footer.

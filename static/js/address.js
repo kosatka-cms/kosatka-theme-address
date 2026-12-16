@@ -205,6 +205,15 @@
         if (document.fonts && document.fonts.ready) document.fonts.ready.then(spread);
     });
 
+    // ---- Following a house or a district (the subscriptions module's
+    // button over a term's list): in the head, beside the title. ----
+    var follow = document.querySelector('.a-content .page-content > div > .subscriptions-follow');
+    var pageTitle = document.querySelector('.a-head-plain .a-page-title');
+    if (follow && pageTitle) {
+        pageTitle.classList.add('a-page-title-follow');
+        pageTitle.appendChild(follow);
+    }
+
     // ---- A list's filters: under the head's title; the number found and
     // the order above the list. ----
     var head = document.querySelector('.a-head-filters');
@@ -213,9 +222,11 @@
     if (form) {
         form.id = form.id || 'a-filters';
         // A choice of a few (to buy or to rent, "All" with them): a row of
-        // buttons; a button shows the list at once.
+        // buttons; a button shows the list at once. Not a filter offering
+        // only the options with results ([data-found-only]): it would
+        // turn into buttons and back as the results change.
         each('select:not([name="sort"]):not([multiple])', function (sel) {
-            if (sel.options.length < 2 || sel.options.length > 4) return;
+            if (sel.options.length < 2 || sel.options.length > 4 || sel.closest('[data-found-only]')) return;
             var row = document.createElement('div');
             row.className = 'a-segments';
             row.setAttribute('role', 'group');

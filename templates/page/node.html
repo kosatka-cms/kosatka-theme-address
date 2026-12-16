@@ -21,7 +21,7 @@
     {{$texts := ""}}{{$facts := ""}}
     {{range $i, $sec := .displaySections}}
     {{if $sec.Body}}{{$texts = print $texts (renderBlock "a_text" (dict "Ctx" $ctx "Field" $sec.Body))}}
-    {{else if not (or $sec.Image $sec.Formatted $sec.Blocks)}}{{$facts = print $facts (renderBlock "node_sections" (dict "Ctx" $ctx "Sections" (slice $ctx.displaySections $i (add $i 1)) "Block" true))}}{{end}}
+    {{else if not (or $sec.Image $sec.Formatted $sec.Components)}}{{$facts = print $facts (renderBlock "node_sections" (dict "Ctx" $ctx "Sections" (slice $ctx.displaySections $i (add $i 1)) "Component" true))}}{{end}}
     {{end}}
     {{if or $texts $facts}}
     <div class="a-wrap a-listing-about{{if and $texts $facts}} a-listing-two{{end}}">
@@ -37,9 +37,9 @@
             {{range index $ctx.imageFieldItems $sec.Image.ID}}<a href="{{.Lightbox.Src}}" class="content-image-link" data-pswp-width="{{.Lightbox.Width}}" data-pswp-height="{{.Lightbox.Height}}"{{with photoSwipeCaption .Alt ""}} data-pswp-caption-html="{{.}}"{{end}}>{{img .Picture (or .Alt $sec.Image.Label)}}</a>{{end}}
         </div>
     </section>
-    {{else if or $sec.Formatted $sec.Blocks}}
+    {{else if or $sec.Formatted $sec.Components}}
     <section class="a-wrap a-section">
-        {{template "node_sections" (dict "Ctx" $ctx "Sections" (slice $ctx.displaySections $i (add $i 1)) "Block" true)}}
+        {{template "node_sections" (dict "Ctx" $ctx "Sections" (slice $ctx.displaySections $i (add $i 1)) "Component" true)}}
     </section>
     {{end}}
     {{end}}

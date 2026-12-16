@@ -33,23 +33,23 @@
 {{/* a_size - "3 rooms, 82.6 m²", "Studio, 31.6 m²", "House, 4 rooms,
      96 m²" (dict "Kind" - the chosen option of the kind list, "Rooms",
      "Area"): a kind other than the list's first one is named; the rooms
-     but for a one-room one of those. */}}
-{{define "a_size"}}{{$parts := ""}}
-{{- if and .Kind (ne .Kind.Index 1)}}{{$parts = .Kind.Label}}{{end}}
-{{- if and .Rooms (or (not .Kind) (eq .Kind.Index 1) (gt .Rooms 1.0))}}{{$r := (plural .Rooms "@count room" "@count rooms")}}{{if $parts}}{{$parts = print $parts ", " $r}}{{else}}{{$parts = print $r}}{{end}}{{end}}
-{{- if .Area}}{{$a := (t "@area m²" "@area" (formatNumber .Area -1))}}{{if $parts}}{{$parts = print $parts ", " $a}}{{else}}{{$parts = $a}}{{end}}{{end}}
-{{- $parts}}{{end}}
+     but for a one-room one of those. Each part kept on one line
+     (.a-nw): a line breaks only between them. */}}
+{{define "a_size"}}{{$n := false}}
+{{- if and .Kind (ne .Kind.Index 1)}}<span class="a-nw">{{.Kind.Label}}</span>{{$n = true}}{{end}}
+{{- if and .Rooms (or (not .Kind) (eq .Kind.Index 1) (gt .Rooms 1.0))}}{{if $n}}, {{end}}<span class="a-nw">{{plural .Rooms "@count room" "@count rooms"}}</span>{{$n = true}}{{end}}
+{{- if .Area}}{{if $n}}, {{end}}<span class="a-nw">{{t "@area m²" "@area" (formatNumber .Area -1)}}</span>{{end}}{{end}}
 
 {{/* a_where - "Floor 4 of 5, brick, built 1958", for a house "2 storeys,
      wood, built 1987" (dict "Floor" "Storeys" "Walls" - the chosen
-     option, "Year"). */}}
-{{define "a_where"}}{{$parts := ""}}
-{{- if and .Floor .Storeys}}{{$parts = (t "Floor @floor of @storeys" "@floor" (formatNumber .Floor 0) "@storeys" (formatNumber .Storeys 0))}}
-{{- else if .Floor}}{{$parts = (t "Floor @floor" "@floor" (formatNumber .Floor 0))}}
-{{- else if .Storeys}}{{$parts = print (plural .Storeys "@count storey" "@count storeys")}}{{end}}
-{{- if .Walls}}{{if $parts}}{{$parts = print $parts ", " .Walls.Label}}{{else}}{{$parts = .Walls.Label}}{{end}}{{end}}
-{{- if .Year}}{{$y := (t "built @year" "@year" (formatNumber .Year 0))}}{{if $parts}}{{$parts = print $parts ", " $y}}{{else}}{{$parts = $y}}{{end}}{{end}}
-{{- $parts}}{{end}}
+     option, "Year" - as it is, its thousands never separated), its parts as
+     a_size's. */}}
+{{define "a_where"}}{{$n := false}}
+{{- if and .Floor .Storeys}}<span class="a-nw">{{t "Floor @floor of @storeys" "@floor" (formatNumber .Floor 0) "@storeys" (formatNumber .Storeys 0)}}</span>{{$n = true}}
+{{- else if .Floor}}<span class="a-nw">{{t "Floor @floor" "@floor" (formatNumber .Floor 0)}}</span>{{$n = true}}
+{{- else if .Storeys}}<span class="a-nw">{{plural .Storeys "@count storey" "@count storeys"}}</span>{{$n = true}}{{end}}
+{{- if .Walls}}{{if $n}}, {{end}}<span class="a-nw">{{.Walls.Label}}</span>{{$n = true}}{{end}}
+{{- if .Year}}{{if $n}}, {{end}}<span class="a-nw">{{t "built @year" "@year" (print .Year)}}</span>{{end}}{{end}}
 
 {{/* a_item - a listing of a View's theme template or of a term's page
      (dict "It" - the entity.TeaserItem, "Shape"):
